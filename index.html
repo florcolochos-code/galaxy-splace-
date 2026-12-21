@@ -528,4 +528,27 @@ function makePhoto(){const q=$('say').value.trim();if(!q)return note('Describe l
 i.onload=()=>{note('');a.href=i.src};i.onerror=()=>{note('El generador de fotos no respondió. Espera un momento o revisa el servicio.');d.remove()};
 note('Generando foto…');i.src='https://image.pollinations.ai/prompt/'+encodeURIComponent('realistic high quality educational photo, '+q)+'?width=1024&height=768&safe=true';d.append(i,a);$('msgs').append(d)}
 </script>
-</body></html>
+<div id="galaxy-chat-box" style="position:fixed;bottom:16px;right:16px;width:300px;background:#111;color:#fff;border:1px solid #555;border-radius:10px;padding:12px;font-family:sans-serif;z-index:9999;">
+  <div style="font-weight:bold;margin-bottom:8px;">Chat Galaxy Splace</div>
+  <div id="galaxy-chat-log" style="max-height:160px;overflow-y:auto;font-size:13px;margin-bottom:8px;">
+    <div><b>IA:</b> ¡Hola! Escríbeme algo para probar.</div>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <input id="galaxy-chat-input" type="text" placeholder="Escribe aquí..." style="flex:1;padding:6px;border-radius:6px;border:none;" />
+    <button id="galaxy-chat-send" type="button" style="padding:6px 10px;border-radius:6px;border:none;cursor:pointer;">Enviar</button>
+  </div>
+</div>
+<script>
+  const sendBtn = document.getElementById("galaxy-chat-send");
+  const inputEl = document.getElementById("galaxy-chat-input");
+  const logEl = document.getElementById("galaxy-chat-log");
+
+  sendBtn.addEventListener("click", () => {
+    const text = inputEl.value.trim();
+    if (!text) return;
+    logEl.innerHTML += `<div><b>Tú:</b> ${text}</div>`;
+    logEl.innerHTML += `<div><b>IA:</b> Recibí "${text}". ¡Pronto me conectaré a la IA real!</div>`;
+    inputEl.value = "";
+    logEl.scrollTop = logEl.scrollHeight;
+  });
+</script></body></html>
