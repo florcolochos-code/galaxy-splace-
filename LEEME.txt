@@ -1,0 +1,14 @@
+GALAXY SPACE — versión para publicar como página web
+
+ARCHIVOS
+- index.html: página principal del sitio.
+- manifest.webmanifest, sw.js e iconos: soporte de instalación como aplicación web progresiva (PWA).
+
+PUBLICACIÓN
+1. Sube TODOS los archivos de esta carpeta a la raíz de un hosting estático.
+2. Mantén los nombres y la misma estructura.
+3. Activa HTTPS en el hosting.
+4. Abre la dirección pública y prueba el sitio desde computadora y celular.
+
+IMPORTANTE SOBRE EL CHAT DE IA
+Este paquete contiene la interfaz web. Para tener respuestas reales de IA, generación de imágenes y streaming de calidad se necesita conectar un backend seguro a un proveedor/modelo de IA. No coloques claves privadas en index.html ni en archivos públicos. El paquete no crea por sí solo un dominio ni aloja el sitio en Internet.

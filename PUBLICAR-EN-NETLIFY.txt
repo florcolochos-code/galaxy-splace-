@@ -1,0 +1,17 @@
+PUBLICAR GALAXY SPACE EN INTERNET (NETLIFY)
+
+Este paquete está preparado para alojamiento estático.
+
+1. Descomprime galaxy-space-pagina-web-netlify.zip en tu computadora.
+2. Entra a https://app.netlify.com/drop
+3. Inicia sesión o crea una cuenta de Netlify (si eres menor, hazlo con la orientación de tu madre, padre o tutor).
+4. Arrastra la carpeta descomprimida GALAXY SPACE a la zona de carga de Netlify.
+5. Espera a que termine la publicación. Netlify mostrará una dirección pública terminada en netlify.app.
+6. Abre esa dirección y prueba la página en celular y computadora.
+
+Para cambiar el nombre de la dirección o conectar un dominio propio, usa las opciones de configuración del sitio en Netlify. Un dominio propio puede tener costo.
+
+IMPORTANTE:
+- Yo no he publicado el sitio ni he creado una cuenta en tu nombre.
+- No compartas contraseñas ni claves privadas en el chat.
+- Este paquete publica la interfaz estática. Las funciones que requieren backend (por ejemplo, llamadas reales a una IA externa) necesitan configurar un servidor y sus claves de forma segura.

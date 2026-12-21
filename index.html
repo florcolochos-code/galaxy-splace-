@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111b3a">
+<title>GALAXY SPACE — Planificador de estudio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Planificador de estudio con materias, actividades, horario y herramientas de aprendizaje. Cada herramienta tiene un chat con historial, fotos, PDF y voz.">
+<style>
+:root{--navy:#111b3a;--navy2:#1b2850;--blue:#718fe0;--lav:#c7c3f1;--paper:#f7f8fc;--ink:#202744;--muted:#77809a;--line:#e7e9f1;--white:#fff;--green:#438c78;--amber:#c28b43}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+aside{background:linear-gradient(165deg,var(--navy),#202d58);color:white;padding:26px 18px;display:flex;flex-direction:column;gap:25px}
+.brand{display:flex;gap:11px;align-items:center;padding:4px 8px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#829ce9,#c6bdf0);display:grid;place-items:center;color:#152044;font-size:22px;font-weight:800}.brand strong{display:block;letter-spacing:1.4px;font-size:14px}.brand small{color:#bfc9ec;font-size:10px;letter-spacing:2px}
+.nav-label{font-size:10px;color:#aeb9df;letter-spacing:1.5px;padding:0 10px;margin-bottom:-14px}.nav button{width:100%;border:0;background:transparent;color:#d9def2;text-align:left;padding:12px;border-radius:11px;margin:3px 0;display:flex;gap:11px;align-items:center}.nav button.active,.nav button:hover{background:#ffffff19;color:white}.side-note{margin-top:auto;background:#ffffff12;border:1px solid #ffffff20;border-radius:15px;padding:14px;color:#dce3fa;font-size:12px}
+main{padding:32px clamp(18px,4vw,54px);max-width:1500px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}.eyebrow{color:#7885aa;text-transform:uppercase;letter-spacing:1.8px;font-size:10px;font-weight:700}.top h1{font-size:clamp(25px,3vw,34px);margin:5px 0 0;color:var(--navy)}.profile{background:white;border:1px solid var(--line);border-radius:30px;padding:8px 14px;display:flex;align-items:center;gap:9px;font-size:13px}.avatar{width:29px;height:29px;border-radius:50%;background:#e6e9fb;color:#435b9a;display:grid;place-items:center;font-weight:700}
+.welcome{background:linear-gradient(115deg,#17254c,#334779);border-radius:22px;padding:25px 28px;color:white;display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden;position:relative}.welcome:after{content:"✦  ·  ✧      ✦";position:absolute;right:7%;top:12px;font-size:32px;color:#ffffff35;letter-spacing:18px}.welcome h2{font-size:22px;margin:0 0 5px}.welcome p{color:#d4dcf5;margin:0;font-size:13px;max-width:600px}.year-box{z-index:1;min-width:150px}.year-box label{display:block;color:#d4dcf5;font-size:11px;margin-bottom:5px}.year-box select{width:100%;padding:9px;border:1px solid #ffffff40;border-radius:9px;background:#ffffff15;color:white}.year-box option{color:#202744}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:19px 0 25px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:15px 17px;text-align:left;color:inherit}.stat-link{cursor:pointer;transition:.15s}.stat-link:hover{border-color:#9cabe6;box-shadow:0 5px 18px #293b7410;transform:translateY(-1px)}.stat span{color:var(--muted);font-size:11px}.stat strong{display:block;font-size:25px;color:var(--navy);margin-top:3px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:25px 0 13px}.section-head h2{font-size:19px;margin:0;color:var(--navy)}.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.subject-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.subject{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;text-align:left;transition:.15s;min-height:125px;color:var(--ink)}.subject:hover,.subject.selected{border-color:#9cabe6;box-shadow:0 5px 18px #293b7410;transform:translateY(-1px)}.subject.selected{background:#f0f2ff}.subject-top{display:flex;justify-content:space-between;align-items:center}.subject-icon{width:37px;height:37px;border-radius:12px;background:#edf0ff;display:grid;place-items:center;font-size:18px}.subject h3{margin:11px 0 2px;font-size:14px}.subject small{color:var(--muted);font-size:11px}
+.workspace{margin-top:25px;background:white;border:1px solid var(--line);border-radius:20px;padding:20px}.workspace-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.workspace-top h2{margin:0;color:var(--navy);font-size:21px}.workspace-top p{margin:3px 0 0;color:var(--muted);font-size:12px}.month-strip{display:flex;gap:7px;overflow-x:auto;padding:17px 0 12px;scrollbar-width:thin}.month{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 13px;white-space:nowrap;color:#626d88;font-size:12px}.month.active{background:var(--navy);color:white;border-color:var(--navy)}
+.month-summary{background:#f7f8fd;border-radius:13px;padding:13px 15px;display:flex;justify-content:space-between;gap:12px;align-items:center;margin:5px 0 15px}.month-summary strong{font-size:14px}.month-summary span{font-size:11px;color:var(--muted)}
+.task-list{display:grid;gap:10px}.task{border:1px solid var(--line);border-radius:13px;padding:14px;display:grid;grid-template-columns:22px 1fr auto;gap:11px;align-items:start}.task input{margin-top:4px;accent-color:#536fc0;width:16px;height:16px}.task.done .task-title{text-decoration:line-through;color:#8c94a8}.task-title{font-weight:700;font-size:13px}.task-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px}.tag{font-size:10px;border-radius:20px;padding:3px 8px;background:#eff1fb;color:#53618d}.tag.expo{background:#fff2e4;color:#9b682d}.tag.team{background:#eaf5f1;color:#397c69}.tag.exam{background:#f4eefa;color:#8056a0}.task-date{font-size:11px;color:#6f7891;white-space:nowrap}.task-actions{display:flex;gap:5px}.tiny{border:0;background:#f2f4fa;border-radius:8px;padding:6px 8px;color:#65708b;font-size:11px}.empty{border:1px dashed #d9deeb;border-radius:13px;text-align:center;padding:30px;color:#78819a;font-size:13px}
+.primary{border:0;background:#536fc0;color:white;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:650}.secondary{border:1px solid var(--line);background:white;color:#596582;border-radius:10px;padding:9px 12px;font-size:12px}
+.dashboard-sections{display:grid;gap:16px;margin:24px 0}.dash-section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px}.dash-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}.dash-number{width:32px;height:32px;border-radius:10px;background:#eef1ff;color:#536fc0;display:grid;place-items:center;font-weight:800}.dash-heading h2{font-size:17px;color:var(--navy);margin:0}.dash-heading p{font-size:11px;color:var(--muted);margin:2px 0 0}.dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.dash-card{border:1px solid var(--line);border-radius:13px;padding:13px;background:#fcfcff}.dash-card h3{font-size:13px;margin:0 0 6px;color:var(--navy)}.dash-card p{font-size:12px;margin:5px 0;color:#596582}.dash-card a{color:#536fc0;font-weight:650;font-size:12px}.dash-date{font-size:10px;color:#77809a;font-weight:700;text-transform:uppercase;letter-spacing:.5px}.dash-empty{background:#f3f8f5;border:1px solid #dcece4;color:#397c69;border-radius:12px;padding:15px;font-size:13px}.dash-chip{display:inline-block;font-size:10px;background:#eff1fb;color:#53618d;padding:3px 8px;border-radius:20px;margin:2px 4px 2px 0}.calendar-note{font-size:11px;color:var(--muted);margin-top:12px}.month-group{border:1px solid var(--line);border-radius:15px;margin:13px 0;overflow:hidden;background:#fff}.month-group>summary{cursor:pointer;list-style:none;padding:14px 17px;background:#f5f6fc;color:var(--navy);font-weight:750;display:flex;justify-content:space-between;align-items:center}.month-group>summary::-webkit-details-marker{display:none}.month-group>summary span{font-size:11px;color:var(--muted);font-weight:500}.month-subject{padding:15px;border-top:1px solid var(--line)}.focus-highlight{outline:3px solid #9cabe6;outline-offset:2px;transition:outline .2s}.month-subject h3{margin:0 0 12px;color:var(--navy);font-size:15px}.subject-part{margin:12px 0;padding:12px;border:1px solid #edf0f6;border-radius:12px;background:#fcfcff}.subject-part h4{margin:0 0 9px;font-size:12px;color:#53618d}.subject-part .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.month-no-data{font-size:12px;color:var(--muted);background:#f8f9fc;border-radius:10px;padding:12px}.month-subject-list{display:grid;gap:0}.week-group{margin:9px 0}.week-title{font-size:11px;font-weight:750;color:#53618d;margin:0 0 8px}.video-topic{border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff}.video-topic strong{display:block;font-size:12px;color:var(--navy);margin-bottom:5px}.video-topic a{font-size:11px;color:#536fc0;font-weight:700;text-decoration:none}.video-topic a:hover{text-decoration:underline}.team-status{display:inline-block;font-size:10px;border-radius:20px;padding:3px 8px;background:#eaf5f1;color:#397c69;margin:4px 0}
+.personal-planner{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px}
+.personal-intro{font-size:12px;color:var(--muted);margin:-3px 0 16px;max-width:900px}
+.personal-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.personal-panel{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fcfcff;min-width:0}
+.personal-panel h3{margin:0 0 5px;color:var(--navy);font-size:14px}
+.personal-panel>p{font-size:11px;color:var(--muted);margin:0 0 12px}
+.personal-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 15px}
+.personal-form .field input,.personal-form .field select,.personal-form .field textarea{font-size:12px;padding:9px}
+.personal-form .field textarea{min-height:58px}
+.personal-list{display:grid;gap:8px}
+.personal-entry{background:white;border:1px solid var(--line);border-radius:11px;padding:11px}
+.personal-entry h4{font-size:12px;color:var(--navy);margin:0 0 5px}
+.personal-entry p{font-size:11px;color:#596582;margin:4px 0;white-space:pre-wrap}
+.personal-entry.done{opacity:.68}
+.personal-entry.done h4{text-decoration:line-through}
+.personal-day{margin:10px 0 5px;font-size:11px;font-weight:800;color:#53618d}
+.personal-month-subject{margin:10px 0;border:1px solid var(--line);border-radius:11px;padding:11px;background:white}
+.personal-month-subject h4{font-size:12px;color:var(--navy);margin:0 0 7px}
+.personal-month-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:13px 0}
+.personal-month-bar label{font-size:11px;color:#64708c;font-weight:700}
+.personal-month-bar select{border:1px solid #dfe3ee;border-radius:9px;padding:8px 10px;background:white;color:var(--ink)}
+/* Calendario semanal visual inspirado en la referencia */
+.schedule-calendar{background:#fff;border:1px solid #e4e7ef;border-radius:14px;overflow:hidden;margin-top:14px}
+.schedule-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid #e7e9f1}
+.schedule-toolbar-left,.schedule-toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.schedule-toolbar button{border:1px solid #e2e6ef;background:#fff;color:#596582;border-radius:9px;padding:7px 10px;font-size:11px}
+.schedule-toolbar button.active{background:#eaf0ff;border-color:#b9c8f2;color:#435b9a;font-weight:750}
+.schedule-range{font-weight:800;color:var(--navy);font-size:14px;min-width:180px;text-align:center}
+.schedule-scroll{overflow-x:auto}.schedule-grid{display:grid;grid-template-columns:58px repeat(7,minmax(105px,1fr));min-width:850px}
+.schedule-grid.day-view{grid-template-columns:58px minmax(220px,1fr);min-width:320px}
+.schedule-head{height:54px;border-bottom:1px solid #e7e9f1;border-right:1px solid #edf0f5;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#fbfcff;color:#66718c;font-size:10px;font-weight:750}
+.schedule-head strong{font-size:13px;color:#273354}.schedule-time{height:64px;border-bottom:1px solid #edf0f5;padding:4px 7px;text-align:right;color:#8991a5;font-size:9px;background:#fbfcff}
+.schedule-day-column{position:relative;height:832px;border-left:1px solid #edf0f5;background:repeating-linear-gradient(to bottom,transparent 0,transparent 63px,#e9ecf2 63px,#e9ecf2 64px)}
+.schedule-event{position:absolute;left:4px;right:4px;border-left:3px solid #6c8ce0;border-radius:8px;padding:6px 7px;background:#e8efff;color:#344c83;overflow:hidden;font-size:10px;box-shadow:0 1px 3px #17254c10}
+.schedule-event:nth-child(4n+2){background:#e5f5ef;border-color:#45ae86;color:#286d55}.schedule-event:nth-child(4n+3){background:#fff0e5;border-color:#e59b62;color:#965b2d}.schedule-event:nth-child(4n+4){background:#f5eafa;border-color:#b17acb;color:#75428c}
+.schedule-event strong{display:block;font-size:11px;line-height:1.3}.schedule-event span{display:block;margin-top:3px;font-size:9px;opacity:.85}.schedule-empty{padding:24px;text-align:center;color:#7b849a;font-size:12px}
+@media(max-width:760px){.schedule-range{order:-1;width:100%}.schedule-toolbar{justify-content:center}}
+@media(max-width:760px){.personal-columns{grid-template-columns:1fr}}
+@media(max-width:540px){.personal-form{grid-template-columns:1fr}.personal-form .field.full{grid-column:auto}}
+
+.modal-back{position:fixed;inset:0;background:#10183288;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-back.show{display:flex}.modal{background:white;border-radius:20px;padding:23px;width:min(620px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 70px #10183240}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.modal h2{margin:0;font-size:20px;color:var(--navy)}.close{border:0;background:#f0f2f8;border-radius:9px;width:32px;height:32px;font-size:18px;color:#65708b}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#64708c;font-weight:650}.field input,.field select,.field textarea{border:1px solid #dfe3ee;border-radius:9px;padding:10px;color:#26314f;background:white;width:100%;font-size:13px}.field textarea{min-height:72px;resize:vertical}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17254c;color:white;padding:11px 16px;border-radius:12px;font-size:12px;display:none;z-index:8}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{padding:13px 16px;gap:10px}.brand{padding:0}.nav-label,.side-note{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;width:auto;padding:9px 12px}.stats{grid-template-columns:repeat(2,1fr)}.subject-grid{grid-template-columns:repeat(2,1fr)}main{padding:22px 17px}}
+@media(max-width:540px){.dash-grid{grid-template-columns:1fr}.top{align-items:flex-start}.profile{font-size:0;padding:5px}.welcome{padding:20px;align-items:flex-start;flex-direction:column}.year-box{width:100%}.subject-grid{grid-template-columns:1fr 1fr}.workspace{padding:14px}.task{grid-template-columns:20px 1fr}.task-date{grid-column:2}.task-actions{grid-column:2}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.month-summary{align-items:flex-start;flex-direction:column}}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:16px 0}.tg button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:left;color:var(--ink)}.tg button.on{border-color:#536fc0;background:#eef1ff}.tg small{display:block;color:var(--muted);font-size:11px}
+#tp textarea,#tp input,#tp select,#tsub{border:1px solid #dfe3ee;border-radius:9px;padding:9px;background:#fff;color:var(--ink)}#tp textarea,#tp input.w{width:100%;margin:6px 0}#tp textarea{min-height:130px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:#fff;white-space:pre-wrap}.tree,.tree ul{list-style:none;border-left:2px solid var(--lav);margin:6px 0 6px 12px;padding-left:14px}.flip{display:block;width:100%;min-height:90px;font-size:16px}
+#chat{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}#side{border-right:1px solid var(--line);padding-right:12px}#call:not([hidden]){position:fixed;inset:0;z-index:7;background:#111b3a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}#orb{width:130px;height:130px;border-radius:50%;background:linear-gradient(135deg,#829ce9,#c6bdf0)}#callText{max-width:600px;max-height:30vh;overflow:auto}#hist{display:grid;gap:4px;margin-top:10px;max-height:60vh;overflow:auto;align-content:start}#hist button{border:0;background:transparent;text-align:left;padding:9px;border-radius:8px;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#hist button.on{background:#eef1ff}#convo{display:flex;flex-direction:column;min-height:70vh;min-width:0}#msgs{flex:1;max-height:55vh;overflow:auto;margin:10px 0}#msgs:empty::before{content:"¿Qué quieres aprender hoy?";display:block;text-align:center;margin-top:18vh;font-size:22px;color:var(--navy)}#mode{padding:9px;border-radius:9px;border:1px solid #dfe3ee;max-width:100%}@media(max-width:700px){#chat{grid-template-columns:minmax(0,1fr)}#side{border:0;padding:0}#hist{max-height:110px}}.msg{white-space:pre-wrap;padding:10px 13px;border-radius:12px;margin:8px 0;background:#f0f1f8}.msg.user{background:#e3e9ff;margin-left:12%}
+#chat textarea{width:100%;min-height:70px;padding:10px;border:1px solid #dfe3ee;border-radius:10px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}#hist{max-width:100%;padding:8px}
+:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo">✦</div><div><strong>GALAXY SPACE</strong><small>YOUR LEARNING UNIVERSE</small></div></div>
+  <div class="nav-label">ESPACIO DE ESTUDIO</div>
+  <nav class="nav">
+    <button class="active" id="navPlan" onclick="showView(false)">⌂ &nbsp; Mi espacio</button>
+    <button onclick="showView(false);document.getElementById('subjects').scrollIntoView({behavior:'smooth'})">▦ &nbsp; Mis materias</button>
+    
+    <button id="navTools" onclick="showView(true)">💬 &nbsp; Chat de estudio</button>
+    <button id="navExtra" onclick="showExtra()">🎓 &nbsp; Para mi nivel</button>
+  </nav>
+  <div class="side-note">✧ <b>Tu aprendizaje, a tu ritmo.</b><br><br>Organiza tus clases, prepara tus exposiciones y ten tus materiales siempre a mano.</div>
+</aside>
+<main>
+  <div class="top"><div><div class="eyebrow">TU UNIVERSO ACADÉMICO</div><h1>Mi espacio de estudio</h1></div><div class="profile"><div class="avatar">E</div> Mi perfil de estudiante</div></div>
+  <section class="welcome">
+    <div><h2>¡Hola, estudiante! ✨</h2><p>Todo lo que tienes que aprender, entregar y preparar, organizado por asignatura y mes.</p></div>
+    <div class="year-box"><label for="calendarType">Calendario escolar</label><select id="calendarType" onchange="changeCalendar()"><option value="ni">Nicaragua · Enero–Diciembre</option><option value="us">Estados Unidos · Agosto–Mayo</option><option value="custom">Año calendario · Enero–Diciembre</option></select></div>
+  </section>
+  <div class="stats">
+    <button class="stat stat-link" type="button" onclick="goToPending()" title="Ir al primer trabajo pendiente"><span>Actividades pendientes ↗</span><strong id="pendingCount">0</strong></button>
+    <div class="stat"><span>Próximas entregas</span><strong id="upcomingCount">0</strong></div>
+    <div class="stat"><span>Exposiciones</span><strong id="expoCount">0</strong></div>
+    <div class="stat"><span>Completadas</span><strong id="doneCount">0</strong></div>
+  </div>
+  <section id="subjects">
+    <div class="section-head"><div><h2>1. Mis asignaturas</h2><p>Selecciona una materia para ver su organización de enero a diciembre.</p></div><input id="newSubject" hidden placeholder="Nombre de la materia y vuelve a pulsar"><button class="secondary" onclick="addSubject()">＋ Agregar materia</button></div>
+    <p><button class="secondary" type="button" onclick="editSubjects()">✎ Editar materias</button></p><div id="subEdit" hidden></div>
+    <div class="subject-grid" id="subjectGrid"></div>
+  </section>
+  <section class="dash-section" id="monthlyPlanner" style="margin:24px 0">
+    <div class="dash-heading" style="justify-content:space-between;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:10px"><div class="dash-number">✦</div><div><h2>2. Plan académico por mes y asignatura</h2><p>Primero el mes, después cada materia y, dentro de ella, tus temas, próximas actividades y trabajos en equipo.</p></div></div>
+      <button class="primary" onclick="openModal()">＋ Agregar actividad</button>
+    </div>
+    <div id="monthlyContent"></div>
+  </section>
+  <section class="personal-planner" id="personalPlanner" hidden>
+    <div class="dash-heading">
+      <div class="dash-number">3</div>
+      <div><h2>3. Mi agenda</h2><p>Organiza tus actividades y fechas importantes junto a tu plan académico.</p></div>
+    </div>
+    <p class="personal-intro">Agrega tareas personales, exámenes, proyectos, lecturas, recordatorios y otras actividades. Elige la asignatura y la fecha para mantener todo organizado. Puedes editar, completar o eliminar cada entrada.</p>
+    <section class="personal-panel" style="background:#fff">
+      <h3 id="agendaFormTitle">Agregar a mi agenda</h3>
+      <form class="personal-form" id="agendaForm" onsubmit="saveAgendaEntry(event)">
+        <div class="field"><label for="agendaTitle">Actividad o recordatorio *</label><input id="agendaTitle" required placeholder="Ej. Entregar ensayo de Inglés"></div>
+        <div class="field"><label for="agendaSubject">Asignatura *</label><select id="agendaSubject" required></select></div>
+        <div class="field"><label for="agendaDate">Fecha *</label><input id="agendaDate" type="date" required></div>
+        <div class="field"><label for="agendaTime">Hora (opcional)</label><input id="agendaTime" type="time"></div>
+        <div class="field"><label for="agendaType">Tipo de actividad</label><select id="agendaType"><option>Tarea</option><option>Examen</option><option>Proyecto</option><option>Exposición</option><option>Trabajo en equipo</option><option>Estudio</option><option>Recordatorio</option><option>Personal</option><option>Otro</option></select></div>
+        <div class="field"><label for="agendaPlace">Lugar (opcional)</label><input id="agendaPlace" placeholder="Ej. Aula, biblioteca o casa"></div>
+        <div class="field full"><label for="agendaNotes">Detalles o notas (opcional)</label><textarea id="agendaNotes" placeholder="Qué necesitas hacer, llevar o recordar..."></textarea></div>
+        <div class="field full" style="display:flex;flex-direction:row;gap:8px;align-items:center"><button class="primary" id="agendaSubmit" type="submit">＋ Agregar a mi agenda</button><button class="secondary" type="button" id="agendaCancel" style="display:none" onclick="cancelAgendaEdit()">Cancelar edición</button></div>
+      </form>
+    </section>
+    <div class="personal-month-bar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0"><label for="agendaFilterMonth">Ver agenda del mes:</label><select id="agendaFilterMonth" onchange="renderAgenda()"></select><button class="secondary" type="button" onclick="setAgendaMonthToCurrent()">Mes actual</button></div>
+    <div id="agendaList" class="personal-list"></div>
+  </section>
+</main>
+<main id="extraView" hidden>
+  <div class="top"><h1>Para mi nivel</h1><select id="xLevel" aria-label="Nivel" onchange="X.level=this.value;saveX();drawX()"><option value="uni">Universidad</option><option value="bach">Bachillerato</option><option value="est">Estudiante escolar</option></select></div>
+  <section class="dash-section"><h2>Ayuda para ti</h2><div class="tg" id="xHelp"></div><button class="secondary" onclick="addLevelSubjects()">＋ Agregar materias de este nivel</button></section>
+  <section class="dash-section"><h2>Horario de clases</h2><div class="row"><select id="hDay" aria-label="Día"><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option></select><input id="hTime" type="time" aria-label="Hora"><input id="hSub" placeholder="Materia"><input id="hRoom" placeholder="Aula o enlace"><button class="primary" onclick="addClass()">Agregar</button></div><div id="hList"></div></section>
+  <section class="dash-section"><h2>Mi promedio</h2><div class="row"><input id="gSub" placeholder="Materia"><input id="gVal" type="number" min="0" max="100" placeholder="Nota (0–100)"><input id="gW" type="number" min="1" placeholder="Créditos o peso"><button class="primary" onclick="addGrade()">Agregar</button></div><div id="gList"></div></section>
+  <section class="dash-section"><h2>Temporizador de concentración</h2><h2 id="pom">25:00</h2><button class="primary" onclick="pomodoro(25)">Estudiar 25 min</button> <button class="secondary" onclick="pomodoro(5)">Descanso 5 min</button> <button class="secondary" onclick="pomodoro(0)">Detener</button></section>
+</main>
+<main id="toolsView" hidden>
+  <section class="dash-section" id="chat">
+    <div id="side"><button class="primary" onclick="newChat()">＋ Nuevo chat</button><div id="hist" aria-label="Historial"></div></div>
+    <div id="convo">
+    <div class="row"><label for="tsub">Materia</label><select id="tsub" onchange="openTool(cur)"></select><select id="mode" aria-label="Herramienta" onchange="openTool(+this.value)"></select><button class="secondary" onclick="delChat()">Eliminar chat</button></div>
+    <details><summary>Abrir panel de la herramienta</summary><div id="tg" hidden></div><div id="tp"></div></details>
+    <div id="msgs" aria-live="polite"></div>
+    <textarea id="say" aria-label="Mensaje" placeholder="Escribe tu pregunta…"></textarea>
+    <div class="row"><label class="secondary">📎 Foto o PDF<input id="file" type="file" accept="image/*,application/pdf" hidden onchange="attach(this)"></label><button class="secondary" id="mic" hidden>🎤 Hablar</button><button class="secondary" onclick="readLast()">🔊 Escuchar respuesta</button><button class="primary" id="send" onclick="send()">Enviar</button></div>
+    <button class="primary" onclick="startCall()">📞 Llamar al tutor</button>
+    <div id="call" role="dialog" aria-label="Llamada con el tutor" hidden><div id="orb"></div><h2 id="callState" aria-live="polite"></h2><div id="callText"></div><button class="primary" id="talk" onclick="talk()">Hablar</button><button class="secondary" onclick="hangUp()">Colgar</button></div>
+    <small id="note"></small><small style="display:block;color:#66708a;margin-top:6px">Tus conversaciones se guardan en el historial. GALAXY SPACE no limita la cantidad de mensajes guardados; la disponibilidad de respuestas depende del servicio de IA conectado.</small>
+    </div>
+  </section>
+</main>
+</div>
+<div class="modal-back" id="modalBack" onclick="if(event.target===this)closeModal()">
+ <form class="modal" id="taskForm" onsubmit="saveTask(event)">
+  <div class="modal-head"><h2 id="modalTitle">Agregar actividad</h2><button type="button" class="close" onclick="closeModal()">×</button></div>
+  <div class="form-grid">
+   <div class="field"><label for="taskSubject">Asignatura *</label><select id="taskSubject" required></select></div>
+   <div class="field"><label for="taskName">Nombre de la actividad *</label><input id="taskName" required placeholder="Ej. Exposición sobre fracciones"></div>
+   <div class="field"><label for="taskTopic">Tema que debes estudiar</label><input id="taskTopic" placeholder="Ej. Fracciones equivalentes"></div>
+   <div class="field"><label for="taskType">Tipo de actividad</label><select id="taskType"><option>Tarea</option><option>Exposición</option><option>Trabajo en equipo</option><option>Examen</option><option>Proyecto</option><option>Lectura</option><option>Otro</option></select></div>
+   <div class="field"><label for="taskMonth">Mes *</label><select id="taskMonth"></select></div>
+   <div class="field"><label for="startDate">¿Desde qué fecha debes empezar?</label><input id="startDate" type="date"></div>
+   <div class="field"><label for="taskDate">Fecha límite de entrega o exposición</label><input id="taskDate" type="date" onchange="syncTaskMonth()"></div>
+   <div class="field"><label for="team">Trabajo en equipo · Compañeros / integrantes</label><input id="team" placeholder="Nombres de integrantes o equipo"></div>
+   <div class="field"><label for="teamDate">¿Cuándo tienes el trabajo en equipo?</label><input id="teamDate" type="date"></div>
+   <div class="field full"><label for="videoUrl">Video para aprender el tema (pega el enlace)</label><input id="videoUrl" type="url" placeholder="https://..."><small style="color:#77809a">Si no agregas un enlace, se buscarán videos explicativos del tema.</small></div>
+   <div class="field full"><label for="activityVideoUrl">Video de apoyo para realizar esta actividad (opcional)</label><input id="activityVideoUrl" type="url" placeholder="https://..."></div>
+   <div class="field full"><label for="instructions">¿Qué debes hacer? · Indicaciones</label><textarea id="instructions" placeholder="Escribe las instrucciones del docente..."></textarea></div>
+   <div class="field full"><label for="materials">¿Qué debes llevar? · Materiales</label><textarea id="materials" placeholder="Ej. Papelógrafo, marcadores, cuaderno..."></textarea></div>
+   <div class="field full"><label for="notes">Notas adicionales</label><textarea id="notes" placeholder="Tema, páginas, rúbrica, detalles importantes..."></textarea></div>
+  </div>
+  <div class="form-actions"><button type="button" class="secondary" onclick="closeModal()">Cancelar</button><button class="primary" type="submit">Guardar actividad</button></div>
+ </form>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const months=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const icons=["∑","文","⚗","A","⌁","◎","✎","◇","▤","✦"];
+const defaultSubjects=["Matemáticas","Lengua y Literatura","Ciencias","Inglés","Historia","Geografía"];
+function readStoredArray(key){try{const value=JSON.parse(localStorage.getItem(key)||"null");return Array.isArray(value)?value:[];}catch(error){return [];}}
+// Combina las materias habituales con las que el estudiante ya había guardado.
+// Así, una lista antigua que solo contenga Matemáticas no oculta Inglés ni las demás.
+let subjects=[...new Set((readStoredArray("galaxySubjects").length?readStoredArray("galaxySubjects"):defaultSubjects).filter(s=>typeof s==="string"&&s.trim()))];
+let selected="Matemáticas",selectedMonth=months[new Date().getMonth()],editingId=null;
+let calendar="ni";try{calendar=localStorage.getItem("galaxyCalendar")||"ni"}catch(e){}document.getElementById("calendarType").value=calendar;
+let agendaEntries=readStoredArray("galaxyPersonalAgenda");
+let editingAgendaId=null;
+const savedTasks=JSON.parse(localStorage.getItem("galaxyTasks")||"null");
+let tasks=(Array.isArray(savedTasks)?savedTasks:[]).filter(t=>!String(t.notes||"").startsWith("Ejemplo de actividad"));
+tasks.forEach(t=>{if(t.subject&&!subjects.includes(t.subject))subjects.push(t.subject);});
+localStorage.setItem("galaxySubjects",JSON.stringify(subjects));
+function persist(){localStorage.setItem("galaxyTasks",JSON.stringify(tasks));localStorage.setItem("galaxySubjects",JSON.stringify(subjects));}
+function monthOrder(){if(calendar==="us")return ["Agosto","Septiembre","Octubre","Noviembre","Diciembre","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio"];return months;}
+function renderSubjects(){document.getElementById("subjectGrid").innerHTML=subjects.map((s,i)=>`<button class="subject ${s===selected?'selected':''}" onclick="selectSubject('${s.replace(/'/g,"\\'")}')"><div class="subject-top"><div class="subject-icon">${icons[i%icons.length]}</div><span style="font-size:10px;color:#8b94aa">12 MESES</span></div><h3>${esc(s)}</h3><small>${tasks.filter(t=>t.subject===s&&!t.done).length} actividades pendientes</small></button>`).join("");}
+function renderMonths(){document.getElementById("months").innerHTML=monthOrder().map(m=>`<button class="month ${m===selectedMonth?'active':''}" onclick="selectMonth('${m}')">${m}</button>`).join("");}
+function renderTasks(){
+ renderStats();
+ renderSubjects();
+ renderDashboard();
+ renderPersonalPlanner();
+}
+function dateOnly(d){return d?new Date(d+'T00:00:00'):null;}
+function dayDiff(d){let target=dateOnly(d);if(!target)return null;let now=new Date();now.setHours(0,0,0,0);return Math.round((target-now)/86400000);}
+function subjectBlock(subject,inner){return `<div class="subject-block" style="grid-column:1/-1;margin:4px 0 12px"><h3 style="font-size:14px;color:var(--navy);margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid var(--line)">${esc(subject)}</h3>${inner}</div>`;}
+function taskCard(t,mode){
+ let start=t.startDate?`<p><b>Desde cuándo empezar:</b> ${formatDate(t.startDate)}</p>`:'<p><b>Fecha para empezar:</b> No indicada en la guía o anotaciones.</p>';
+ let due=t.date?`<p><b>Fecha de entrega:</b> ${formatDate(t.date)}</p>`:'<p><b>Fecha de entrega:</b> No indicada; pendiente de confirmar.</p>';
+ let video=safeVideo(t.videoUrl,`${t.subject||""} ${t.topic||t.name} explicación educativa`);
+ let activityVideo=t.activityVideoUrl?`<p><b>Video para realizar la actividad:</b> <a href="${esc(t.activityVideoUrl)}" target="_blank" rel="noopener noreferrer">Ver video ↗</a></p>`:`<p><b>Video para realizar la actividad:</b> <a href="${safeVideo('',t.name+' cómo realizar actividad')}" target="_blank" rel="noopener noreferrer">Buscar tutorial de la actividad ↗</a></p>`;
+ const cardLabel=mode==='guide'?'Tema de guía o anotaciones':mode;
+ return `<article class="dash-card" ${mode.startsWith('Pendiente')?`id="task-focus-${Number(t.id)}"`:``}><div class="dash-date">${esc(cardLabel)} · ${esc(t.subject)}</div><h3>${esc(t.topic||t.name)}</h3><span class="dash-chip">${esc(t.type)}</span>${mode!=='guide'?start+due:''}<p><b>Qué debes hacer:</b> ${esc(t.instructions||'No hay instrucciones registradas. Revisa la guía o las indicaciones del profesor.')}</p><p><b>Qué debes llevar:</b> ${esc(t.materials||'La guía o el profesor no especifican materiales en esta actividad.')}</p><p><b>Video para estudiar el tema:</b> <a href="${video}" target="_blank" rel="noopener noreferrer">${t.videoUrl?'Ver video indicado':'Buscar videos explicativos de '+esc(t.topic||t.name)} ↗</a></p>${t.notes?`<p><b>Notas de la guía/anotaciones:</b> ${esc(t.notes)}</p>`:''}${mode!=='guide'?activityVideo:''}<div class="task-actions" style="margin-top:10px"><button class="tiny" onclick="editTask(${t.id})">Editar</button><button class="tiny" onclick="deleteTask(${t.id})">Eliminar</button><button class="tiny" onclick="toggleDone(${t.id})">${t.done?'Marcar pendiente':'Marcar completada'}</button></div></article>`;
+}
+function weekBounds(offset){let now=new Date();now.setHours(0,0,0,0);let monday=new Date(now);let day=(now.getDay()+6)%7;monday.setDate(now.getDate()-day+offset*7);let sunday=new Date(monday);sunday.setDate(monday.getDate()+6);return [monday,sunday];}
+function isoDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function renderDashboard(){
+ const [thisStart,thisEnd]=weekBounds(0),[nextStart,nextEnd]=weekBounds(1);
+ const thisFrom=isoDate(thisStart),thisTo=isoDate(thisEnd),nextFrom=isoDate(nextStart),nextTo=isoDate(nextEnd);
+ const range=(a,b)=>`${formatDate(isoDate(a))} – ${formatDate(isoDate(b))}`;
+ const order=monthOrder();
+ document.getElementById('monthlyContent').innerHTML=order.map((month,mi)=>{
+   const withWork=subjects.filter(s=>tasks.some(t=>t.subject===s&&t.month===month));
+   const monthSubjects=withWork.map(subject=>{
+     // Cada materia tiene sus propios temas, videos, actividades y trabajos en equipo.
+     const allInMonth=tasks.filter(t=>t.subject===subject&&t.month===month);
+     const pendingInMonth=allInMonth.filter(t=>!t.done).sort((a,b)=>(a.date||'9999-12-31').localeCompare(b.date||'9999-12-31'));
+     const study=allInMonth.filter(t=>t.topic||t.instructions||t.notes);
+     const upcoming=allInMonth.filter(t=>!t.done&&t.date&&((t.date>=thisFrom&&t.date<=thisTo)||(t.date>=nextFrom&&t.date<=nextTo))).sort((a,b)=>a.date.localeCompare(b.date));
+     const topicMap=new Map();
+     allInMonth.forEach(t=>{const topic=(t.topic||t.name||'').trim();if(topic&&!topicMap.has(topic.toLocaleLowerCase()))topicMap.set(topic.toLocaleLowerCase(),{topic,videoUrl:t.videoUrl||'',id:t.id});});
+     const topics=[...topicMap.values()];
+     const teams=allInMonth.filter(t=>t.team||t.teamDate||t.type==='Trabajo en equipo');
+     const dueHTML=pendingInMonth.length?`<div class="dash-grid">${pendingInMonth.map(t=>taskCard(t,'Pendiente · ¿Qué debo?')).join('')}</div>`:'<div class="dash-empty">¡Estás al día! No tienes trabajos ni actividades pendientes en esta materia para este mes.</div>';
+     const studyHTML=study.length?`<div class="dash-grid">${study.map(t=>taskCard(t,'guide')).join('')}</div>`:'<div class="month-no-data">Todavía no hay temas de guía o anotaciones registrados para esta materia en este mes.</div>';
+     const videoHTML=topics.length?`<div class="dash-grid">${topics.map(item=>{const query=`${subject} ${item.topic} explicación educativa paso a paso`;const youtube=safeVideo(item.videoUrl,query);const google='https://www.google.com/search?tbm=vid&q='+encodeURIComponent(query);const khan='https://www.khanacademy.org/search?page_search_query='+encodeURIComponent(item.topic);return `<article class="video-topic"><strong>${esc(item.topic)}</strong><p style="font-size:11px;color:#77809a;margin:0 0 8px">Recursos para estudiar este contenido:</p><p><a href="${youtube}" target="_blank" rel="noopener noreferrer">▶ Videos explicativos en YouTube ↗</a></p><p><a href="${google}" target="_blank" rel="noopener noreferrer">▣ Más videos relacionados ↗</a></p><p><a href="${khan}" target="_blank" rel="noopener noreferrer">✦ Lecciones y ejercicios en Khan Academy ↗</a></p>${item.videoUrl?'<span class="team-status">Enlace indicado por el estudiante</span>':''}</article>`}).join('')}</div>`:'<div class="month-no-data">Cuando registres un tema en esta materia, aparecerán enlaces de videos y recursos para estudiar ese contenido.</div>';
+     const thisWeek=upcoming.filter(t=>t.date>=thisFrom&&t.date<=thisTo);
+     const nextWeek=upcoming.filter(t=>t.date>=nextFrom&&t.date<=nextTo);
+     const thisHTML=thisWeek.length?`<div class="dash-grid">${thisWeek.map(t=>taskCard(t,'Esta semana')).join('')}</div>`:`<div class="month-no-data">No tienes actividades registradas para esta semana.</div>`;
+     const nextHTML=nextWeek.length?`<div class="dash-grid">${nextWeek.map(t=>taskCard(t,'La próxima semana')).join('')}</div>`:`<div class="month-no-data">No tienes actividades registradas para la próxima semana.</div>`;
+     const upcomingHTML=`<div class="week-group"><h5 class="week-title">Esta semana · ${range(thisStart,thisEnd)}</h5>${thisHTML}</div><div class="week-group"><h5 class="week-title">La próxima semana · ${range(nextStart,nextEnd)}</h5>${nextHTML}</div>`;
+     const teamHTML=teams.length?`<div class="dash-grid">${teams.map(t=>`<article class="dash-card"><div class="dash-date">${esc(month)} · ${esc(subject)}</div><h3>${esc(t.name||t.topic||'Trabajo en equipo')}</h3><span class="team-status">${t.done?'Trabajo marcado como completado':'Trabajo en equipo registrado'}</span><p><b>Integrantes:</b> ${esc(t.team||'Por definir')}</p><p><b>Cuándo es:</b> ${t.teamDate?formatDate(t.teamDate):'Fecha por confirmar'}</p><p><b>Fecha de entrega:</b> ${t.date?formatDate(t.date):'No indicada'}</p><p><b>Qué debes llevar:</b> ${esc(t.materials||'No especificado en la guía o por el profesor.')}</p><p><b>Qué debes hacer:</b> ${esc(t.instructions||'Revisa las indicaciones del profesor con tu equipo.')}</p><p><b>Video de apoyo:</b> <a href="${safeVideo(t.activityVideoUrl||t.videoUrl,`${subject} ${t.topic||t.name} trabajo en equipo`)}" target="_blank" rel="noopener noreferrer">Buscar video de apoyo ↗</a></p><div class="task-actions" style="margin-top:10px"><button class="tiny" onclick="editTask(${t.id})">Editar</button><button class="tiny" onclick="deleteTask(${t.id})">Eliminar</button><button class="tiny" onclick="toggleDone(${t.id})">${t.done?'Marcar pendiente':'Marcar completado'}</button></div></article>`).join('')}</div>`:'<div class="dash-empty">✓ No tienes ningún trabajo en equipo registrado para esta materia en este mes.</div>';
+     return `<article class="month-subject" id="subject-${subjects.indexOf(subject)}-${mi}"><h3>${esc(subject)} <span style="font-size:10px;color:#77809a;font-weight:500">· Ver trabajos y exposiciones</span></h3><section class="subject-part due-section"><h4>1. ¿Qué debo? · Trabajos y actividades pendientes</h4><p class="subject-help">Estas son las tareas, proyectos, investigaciones, exposiciones y demás trabajos que debes realizar, ordenados por fecha de entrega.</p>${dueHTML}</section><section class="subject-part"><h4>2. Temas que estás aprendiendo</h4>${studyHTML}</section><section class="subject-part"><h4>3. Videos relacionados con tus temas</h4>${videoHTML}</section><section class="subject-part"><h4>4. Próximas actividades</h4>${upcomingHTML}</section><section class="subject-part"><h4>5. Trabajo en equipo</h4>${teamHTML}</section></article>`;
+   }).join('')||'<div class="month-no-data">No hay actividades registradas en este mes.</div>';
+   const count=tasks.filter(t=>!t.done&&t.month===month).length;
+   return `<details class="month-group" ${month===selectedMonth?'open':''}><summary>${month}<span>${count} actividades pendientes · ${withWork.length} materias con actividades</span></summary><div class="month-subject-list">${monthSubjects}</div></details>`;
+ }).join('');
+}
+function renderStats(){let pending=tasks.filter(t=>!t.done);document.getElementById("pendingCount").textContent=pending.length;document.getElementById("upcomingCount").textContent=pending.filter(t=>t.date).length;document.getElementById("expoCount").textContent=pending.filter(t=>t.type==="Exposición").length;document.getElementById("doneCount").textContent=tasks.filter(t=>t.done).length;}
+function scrollToAcademicTarget(target){if(!target)return;const details=target.closest("details");if(details)details.open=true;target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("focus-highlight");setTimeout(()=>target.classList.remove("focus-highlight"),1800);}
+function selectSubject(s){selected=s;renderSubjects();const pending=tasks.filter(t=>t.subject===s&&!t.done).sort((a,b)=>(a.date||"9999-12-31").localeCompare(b.date||"9999-12-31"));if(pending.length){const t=pending[0];const monthIndex=monthOrder().indexOf(t.month);const monthTarget=document.getElementById(`subject-${subjects.indexOf(s)}-${monthIndex}`);if(monthTarget){const details=monthTarget.closest("details");if(details)details.open=true;setTimeout(()=>scrollToAcademicTarget(document.getElementById(`task-focus-${Number(t.id)}`)||monthTarget),80);return;}}const monthIndex=monthOrder().findIndex(m=>tasks.some(t=>t.subject===s&&t.month===m));const target=monthIndex>=0?document.getElementById(`subject-${subjects.indexOf(s)}-${monthIndex}`):document.getElementById("monthlyPlanner");scrollToAcademicTarget(target);}
+function goToPending(){const pending=tasks.filter(t=>!t.done).sort((a,b)=>(a.date||"9999-12-31").localeCompare(b.date||"9999-12-31"));if(!pending.length){document.getElementById("monthlyPlanner").scrollIntoView({behavior:"smooth",block:"start"});toast("No tienes actividades pendientes registradas");return;}const t=pending[0];selected=t.subject;renderSubjects();const monthIndex=monthOrder().indexOf(t.month);const subjectTarget=document.getElementById(`subject-${subjects.indexOf(t.subject)}-${monthIndex}`);if(subjectTarget){const details=subjectTarget.closest("details");if(details)details.open=true;setTimeout(()=>scrollToAcademicTarget(document.getElementById(`task-focus-${Number(t.id)}`)||subjectTarget),80);}}
+
+function selectMonth(m){selectedMonth=m;renderMonths();renderTasks();}
+function changeCalendar(){calendar=document.getElementById("calendarType").value;try{localStorage.setItem("galaxyCalendar",calendar)}catch(e){}renderTasks();}
+function fillMonthSelect(){document.getElementById("taskMonth").innerHTML=months.map(m=>`<option>${m}</option>`).join("");fillSubjectSelect();}
+function fillSubjectSelect(){document.getElementById("taskSubject").innerHTML=subjects.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");document.getElementById("taskSubject").value=selected;}
+function syncTaskMonth(){let date=document.getElementById("taskDate").value;if(date){let monthIndex=Number(date.split("-")[1])-1;document.getElementById("taskMonth").value=months[monthIndex];}}
+function openModal(){editingId=null;document.getElementById("taskForm").reset();document.getElementById("modalTitle").textContent="Agregar actividad";fillSubjectSelect();document.getElementById("taskSubject").value=selected||subjects[0]||"";document.getElementById("modalBack").classList.add("show");}
+function closeModal(){document.getElementById("modalBack").classList.remove("show");}
+function saveTask(e){e.preventDefault();let chosenSubject=document.getElementById("taskSubject").value;let obj={id:editingId||Date.now(),subject:chosenSubject,month:document.getElementById("taskMonth").value,name:document.getElementById("taskName").value.trim(),type:document.getElementById("taskType").value,date:document.getElementById("taskDate").value,startDate:document.getElementById("startDate").value,activityVideoUrl:document.getElementById("activityVideoUrl").value.trim(),team:document.getElementById("team").value.trim(),teamDate:document.getElementById("teamDate").value,topic:document.getElementById("taskTopic").value.trim(),videoUrl:document.getElementById("videoUrl").value.trim(),instructions:document.getElementById("instructions").value.trim(),materials:document.getElementById("materials").value.trim(),notes:document.getElementById("notes").value.trim(),done:false};if(editingId){let old=tasks.find(t=>t.id===editingId);obj.done=old.done;tasks=tasks.map(t=>t.id===editingId?obj:t);}else tasks.push(obj);selected=obj.subject;selectedMonth=obj.month;persist();closeModal();renderTasks();toast(editingId?"Actividad actualizada":"Actividad guardada");}
+function editTask(id){let t=tasks.find(x=>x.id===id);editingId=id;document.getElementById("modalTitle").textContent="Editar actividad";fillSubjectSelect();document.getElementById("taskSubject").value=t.subject;for(let [id,val] of Object.entries({taskName:t.name,taskType:t.type,taskMonth:t.month,taskDate:t.date,startDate:t.startDate||"",activityVideoUrl:t.activityVideoUrl||"",team:t.team,teamDate:t.teamDate||"",taskTopic:t.topic||"",videoUrl:t.videoUrl||"",instructions:t.instructions,materials:t.materials,notes:t.notes}))document.getElementById(id).value=val;document.getElementById("modalBack").classList.add("show");}
+function deleteTask(id){if(sure("t"+id)){tasks=tasks.filter(t=>t.id!==id);persist();renderTasks();toast("Actividad eliminada");}}
+function toggleDone(id){let t=tasks.find(x=>x.id===id);t.done=!t.done;persist();renderTasks();}
+function addSubject(){let i=document.getElementById("newSubject");if(i.hidden){i.hidden=false;i.focus();return;}let s=i.value;i.value="";i.hidden=true;if(s&&s.trim()&&!subjects.includes(s.trim())){subjects.push(s.trim());selected=s.trim();persist();fillSubjectSelect();renderTasks();toast("Asignatura agregada");}}
+function tagClass(t){return t==="Exposición"?"expo":t==="Trabajo en equipo"||t==="Proyecto"?"team":t==="Examen"?"exam":""}
+function formatDate(d){let [y,m,day]=d.split("-");return `${day}/${months[Number(m)-1]} ${y}`}
+function safeVideo(url,topic){try{if(url){let u=new URL(url);if(u.protocol==="https:"||u.protocol==="http:")return u.href;}}catch(e){}return "https://www.youtube.com/results?search_query="+encodeURIComponent((topic||"tema de estudio")+" explicación educativa");}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderPersonalPlanner(){
+ const subjectSelect=document.getElementById("agendaSubject");
+ const previousSubject=subjectSelect.value;
+ subjectSelect.innerHTML=subjects.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");
+ subjectSelect.value=subjects.includes(previousSubject)?previousSubject:(selected||subjects[0]||"");
+ const monthSelect=document.getElementById("agendaFilterMonth");
+ const previousMonth=monthSelect.value;
+ monthSelect.innerHTML=monthOrder().map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("");
+ const currentMonth=months[new Date().getMonth()];
+ monthSelect.value=monthOrder().includes(previousMonth)?previousMonth:(monthOrder().includes(currentMonth)?currentMonth:monthOrder()[0]);
+ renderAgenda();
+}
+function setAgendaMonthToCurrent(){const m=months[new Date().getMonth()];document.getElementById("agendaFilterMonth").value=monthOrder().includes(m)?m:monthOrder()[0];renderAgenda();}
+function saveAgendaData(){localStorage.setItem("galaxyPersonalAgenda",JSON.stringify(agendaEntries));}
+function saveAgendaEntry(e){
+ e.preventDefault();
+ const date=document.getElementById("agendaDate").value;
+ const entry={id:editingAgendaId||Date.now(),title:document.getElementById("agendaTitle").value.trim(),subject:document.getElementById("agendaSubject").value,date,time:document.getElementById("agendaTime").value,type:document.getElementById("agendaType").value,place:document.getElementById("agendaPlace").value.trim(),notes:document.getElementById("agendaNotes").value.trim(),done:false};
+ if(!entry.title||!entry.date||!entry.subject)return;
+ if(editingAgendaId){const old=agendaEntries.find(x=>x.id===editingAgendaId);entry.done=old?!!old.done:false;agendaEntries=agendaEntries.map(x=>x.id===editingAgendaId?entry:x);}else agendaEntries.push(entry);
+ agendaEntries.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
+ saveAgendaData();document.getElementById("agendaFilterMonth").value=months[Number(date.split("-")[1])-1];cancelAgendaEdit();renderAgenda();toast("Actividad guardada en tu agenda");
+}
+function renderAgenda(){
+ const target=document.getElementById("agendaList");if(!target)return;
+ const month=document.getElementById("agendaFilterMonth")?.value||months[new Date().getMonth()];
+ const entries=agendaEntries.filter(x=>x.date&&months[Number(x.date.split("-")[1])-1]===month).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
+ if(!entries.length){target.innerHTML=`<div class="empty">Tu agenda de ${esc(month)} está vacía. Agrega una actividad, fecha importante o recordatorio para comenzar.</div>`;return;}
+ const groups=new Map();entries.forEach(x=>{if(!groups.has(x.date))groups.set(x.date,[]);groups.get(x.date).push(x);});
+ target.innerHTML=`<div class="dash-date" style="margin:8px 0 12px">MI AGENDA · ${esc(month.toLocaleUpperCase())} · ${entries.length} ACTIVIDAD${entries.length===1?'':'ES'}</div>`+[...groups.entries()].map(([date,items])=>`<section class="personal-month-subject"><h4>${formatDate(date)}</h4>${items.map(x=>`<article class="personal-entry ${x.done?'done':''}"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h4>${esc(x.title)}</h4><span class="team-status">${x.done?'Completada':'Pendiente'}</span></div><p><b>Asignatura:</b> ${esc(x.subject)} · <b>Tipo:</b> ${esc(x.type)}${x.time?` · <b>Hora:</b> ${esc(x.time)}`:''}</p>${x.place?`<p><b>Lugar:</b> ${esc(x.place)}</p>`:''}${x.notes?`<p>${esc(x.notes)}</p>`:''}<div class="task-actions" style="margin-top:7px"><button class="tiny" type="button" onclick="toggleAgendaEntry(${Number(x.id)})">${x.done?'Marcar pendiente':'Marcar completada'}</button><button class="tiny" type="button" onclick="editAgendaEntry(${Number(x.id)})">Editar</button><button class="tiny" type="button" onclick="deleteAgendaEntry(${Number(x.id)})">Eliminar</button></div></article>`).join("")}</section>`).join("");
+}
+function editAgendaEntry(id){
+ const x=agendaEntries.find(v=>v.id===id);if(!x)return;editingAgendaId=id;
+ for(const [field,value] of Object.entries({agendaTitle:x.title,agendaSubject:x.subject,agendaDate:x.date,agendaTime:x.time||"",agendaType:x.type||"Tarea",agendaPlace:x.place||"",agendaNotes:x.notes||""}))document.getElementById(field).value=value;
+ document.getElementById("agendaFormTitle").textContent="Editar actividad de mi agenda";document.getElementById("agendaSubmit").textContent="Guardar cambios";document.getElementById("agendaCancel").style.display="inline-block";document.getElementById("agendaForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function cancelAgendaEdit(){editingAgendaId=null;document.getElementById("agendaForm").reset();document.getElementById("agendaFormTitle").textContent="Agregar a mi agenda";document.getElementById("agendaSubmit").textContent="＋ Agregar a mi agenda";document.getElementById("agendaCancel").style.display="none";}
+function toggleAgendaEntry(id){const x=agendaEntries.find(v=>v.id===id);if(!x)return;x.done=!x.done;saveAgendaData();renderAgenda();}
+function deleteAgendaEntry(id){if(!sure("a"+id))return;agendaEntries=agendaEntries.filter(x=>x.id!==id);saveAgendaData();if(editingAgendaId===id)cancelAgendaEdit();renderAgenda();toast("Actividad eliminada de tu agenda");}
+function toast(msg){let el=document.getElementById("toast");el.textContent=msg;el.style.display="block";setTimeout(()=>el.style.display="none",2200)}
+fillMonthSelect();renderSubjects();renderTasks();
+</script>
+<script>
+const TOOLS=[['Mapas mentales','Ideas y conexiones'],['Resúmenes','Breves o completos'],['Generador de preguntas','Cuatro tipos'],['Tarjetas de memoria','Practica conceptos'],['Explicaciones visuales','Pasos y comparaciones'],['Exámenes de práctica','Con calificación'],['Tutor con IA','Prepara tu consulta'],['Aprendizaje por audio','Escucha tu material'],['Memorización inteligente','Repasos programados'],['Líneas de tiempo','Ordena sucesos'],['Diccionario académico','Tu glosario']];
+let cur=0,exam=[],data={};
+try{data=JSON.parse(localStorage.getItem('galaxyTools'))||{}}catch(e){}
+const $=id=>document.getElementById(id);
+const D=()=>data[$('tsub').value]||(data[$('tsub').value]={cards:[]});
+const save=()=>{try{localStorage.setItem('galaxyTools',JSON.stringify(data))}catch(e){toast('No se pudo guardar')}};
+const lines=t=>String(t||'').split('\n').filter(x=>x.trim());
+const pair=l=>{const p=l.split('|');return [p[0].trim(),p.slice(1).join('|').trim()]};
+const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const btn=(t,f,c='primary')=>`<button class="${c}" onclick="${f}">${t}</button> `;
+const area=(k,h)=>`<p>${h}</p><textarea id="in" aria-label="${h}" oninput="D().${k}=this.value;save()">${esc(D()[k])}</textarea>`;
+function showView(t){document.querySelector('main').hidden=t;$('toolsView').hidden=!t;$('navTools').classList.toggle('active',t);$('navPlan').classList.toggle('active',!t);speechSynthesis?.cancel();if(t){const v=$('tsub').value;$('tsub').innerHTML=subjects.map(s=>`<option>${esc(s)}</option>`).join('');if(subjects.includes(v))$('tsub').value=v;openTool(cur)}scrollTo(0,0)}
+function openTool(n){cur=n;const d=D();
+$('tg').innerHTML=TOOLS.map((t,i)=>`<button class="${i===n?'on':''}" onclick="openTool(${i})"><b>${t[0]}</b><small>${t[1]}</small></button>`).join('');
+const need='Primero crea al menos 2 tarjetas en “Tarjetas de memoria”.';
+let h='';
+if(n===0)h=area('map','Primera línea: tema central. Luego una idea por línea; usa - para subideas y ejemplos.')+btn('Crear mapa','drawMap()');
+if(n===1)h=area('text','Pega tu texto. Se seleccionan las oraciones más representativas (no usa IA).')+btn('Resumen breve','summary(3)')+btn('Resumen completo','summary(8)')+btn('Copiar pedido para una IA',"ask('Resume con lenguaje sencillo, sin perder ideas importantes:')",'secondary');
+if(n===2||n===5){if(d.cards.length<2)h=need;else h=n===2?btn('Generar preguntas','makeExam(2,false)'):'<select id="lvl" aria-label="Dificultad"><option value="0">Fácil</option><option value="1">Medio</option><option value="2">Difícil</option></select> '+btn('Comenzar examen',"makeExam(+$('lvl').value,true)")}
+if(n===3)h='<input class="w" id="q" placeholder="Pregunta o concepto"><input class="w" id="a" placeholder="Respuesta o definición">'+btn('Guardar tarjeta','addCard()')+d.cards.map((c,i)=>`<div><button class="box flip" data-a="${esc(c.q)}" data-b="${esc(c.a)}" onclick="this.textContent=this.textContent===this.dataset.a?this.dataset.b:this.dataset.a">${esc(c.q)}</button>${btn('Eliminar',`delCard(${i})`,'secondary')}</div>`).join('');
+if(n===4)h=area('steps','Un paso por línea. Para comparar, escribe: concepto A | concepto B')+btn('Crear esquema','scheme()');
+if(n===6)h=area('doubt','Escribe tu duda. Pregunta en el chat, o copia el pedido para otro asistente.')+btn('Copiar pedido',"ask('Actúa como mi tutor. Explícame paso a paso, con un ejemplo, y comprueba si entendí:')");
+if(n===7)h=area('text','Pega o edita el texto que quieres escuchar.')+btn('Escuchar','speak()')+btn('Detener','speechSynthesis.cancel()','secondary');
+if(n===8){const due=d.cards.map((c,i)=>[c,i]).filter(([c])=>!c.due||c.due<=isoDate(new Date()));h=!d.cards.length?need:!due.length?'No tienes repasos para hoy.':`<p>${due.length} por repasar</p><div class="box">${esc(due[0][0].q)}</div><details><summary>Ver respuesta</summary><div class="box">${esc(due[0][0].a)}</div>${btn('La sabía',`review(${due[0][1]},true)`)}${btn('No la sabía',`review(${due[0][1]},false)`,'secondary')}</details>`}
+if(n===9)h=area('time','Un suceso por línea: año o fecha (AAAA-MM-DD) | qué pasó. Antes de Cristo: -500')+btn('Crear línea de tiempo','timeline()');
+if(n===10)h=area('dict','Una palabra por línea: palabra | definición sencilla | ejemplo')+'<input class="w" id="find" placeholder="Buscar palabra" oninput="glossary()">';
+$('tp').innerHTML=`<h2>${TOOLS[n][0]}</h2>${h}<div id="out"></div>`;if(n===10)glossary()}
+const out=h=>$('out').innerHTML=h;
+function drawMap(){const L=lines($('in').value);if(!L.length)return out('Escribe el tema central.');let h='',open=false;L.slice(1).forEach(l=>{if(l.trim()[0]==='-')h+=`<ul><li>${esc(l.trim().slice(1))}</li></ul>`;else{if(open)h+='</li>';h+=`<li><b>${esc(l)}</b>`;open=true}});out(`<div class="box"><h3>${esc(L[0])}</h3><ul class="tree">${h}${open?'</li>':''}</ul></div>`)}
+function summary(n){const t=$('in').value,S=t.match(/[^.!?\n]+[.!?]?/g)||[];const f={},w=x=>x.toLowerCase().match(/\p{L}{4,}/gu)||[];w(t).forEach(x=>f[x]=(f[x]||0)+1);const top=S.map((s,i)=>[w(s).reduce((a,x)=>a+f[x],0)/(w(s).length||1),i]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>x[1]).sort((a,b)=>a-b);out(`<div class="box">${esc(top.map(i=>S[i].trim()).join(' '))||'Pega un texto primero.'}</div>`)}
+function ask(p){const t=`${p}\nMateria: ${$('tsub').value}\n${$('in').value}`;out(`<div class="box">${esc(t)}</div>`);navigator.clipboard?.writeText(t).then(()=>toast('Pedido copiado'),()=>{})}
+function addCard(){const q=$('q').value.trim(),a=$('a').value.trim();if(!q||!a)return toast('Completa los dos campos');D().cards.push({q,a,box:0});save();openTool(3)}
+function delCard(i){D().cards.splice(i,1);save();openTool(3)}
+function review(i,ok){const c=D().cards[i];c.box=ok?Math.min((c.box||0)+1,5):0;const x=new Date();x.setDate(x.getDate()+[1,1,3,7,14,30][c.box]);c.due=isoDate(x);save();openTool(8)}
+function makeExam(level,graded){const C=D().cards,types=graded?[['om','vf'],['om','vf','co'],['co','ab']][level]:['om','vf','co','ab'];
+exam=mix(C).slice(0,10).map((c,i)=>{const t=types[i%types.length],o=mix(C.filter(x=>x.a!==c.a))[0]||c;
+if(t==='om')return{p:c.q,o:mix([...new Set([c.a,...mix(C.map(x=>x.a)).filter(a=>a!==c.a).slice(0,3)])]),r:c.a,e:c.a};
+if(t==='vf'){const v=Math.random()<.5?c.a:o.a;return{p:`¿Verdadero o falso? ${c.q}: ${v}`,o:['Verdadero','Falso'],r:v===c.a?'Verdadero':'Falso',e:c.a}}
+return t==='co'?{p:`Completa. ${c.a}: ______`,r:c.q,e:c.q}:{p:`Explica con tus palabras: ${c.q}`,r:null,e:c.a}});
+out(exam.map((x,i)=>`<div class="box"><b>${i+1}. ${esc(x.p)}</b><br>${!graded?(x.o?x.o.map(esc).join('<br>'):'')+`<details><summary>Ver respuesta</summary>${esc(x.r??x.e)}</details>`:x.o?x.o.map(o=>`<label><input type="radio" name="e${i}" value="${esc(o)}"> ${esc(o)}</label><br>`).join(''):`<input class="w" id="e${i}">`}<div id="f${i}"></div></div>`).join('')+(graded?btn('Calificar','grade()'):''))}
+function grade(){let ok=0,total=0;const norm=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');exam.forEach((x,i)=>{const v=x.o?document.querySelector(`[name=e${i}]:checked`)?.value||'':$('e'+i).value;let m;if(x.r===null)m='Compárala con: '+x.e;else{total++;const good=norm(v)===norm(x.r);if(good)ok++;m=good?'✓ Correcto':`✗ La respuesta es ${x.r}. ${x.e!==x.r?'Definición correcta: '+x.e:''}`}$('f'+i).textContent=m});toast(`Nota: ${ok} de ${total} (las abiertas las revisas tú)`)}
+function scheme(){let n=0;out(lines($('in').value).map(l=>{if(l.includes('|')){const[a,b]=pair(l);return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="box">${esc(a)}</div><div class="box">${esc(b)}</div></div>`}return `${n?'<div style="text-align:center">↓</div>':''}<div class="box"><b>${++n}.</b> ${esc(l)}</div>`}).join(''))}
+function speak(){if(!window.speechSynthesis)return toast('Tu navegador no permite leer en voz alta');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('in').value);u.lang=$('tsub').value==='Inglés'?'en-US':'es-ES';speechSynthesis.speak(u)}
+function timeline(){const key=d=>{const m=d.match(/^(-?\d+)(?:-(\d+))?(?:-(\d+))?/);return m?+m[1]+(+(m[2]||0))/13+(+(m[3]||0))/500:0};out('<ul class="tree">'+lines($('in').value).map(pair).sort((a,b)=>key(a[0])-key(b[0])).map(([d,t])=>`<li class="box"><b>${esc(d)}</b> ${esc(t)}</li>`).join('')+'</ul>')}
+function glossary(){const f=$('find').value.toLowerCase();out(lines($('in').value).map(l=>l.split('|')).filter(p=>p[0].toLowerCase().includes(f)).map(p=>`<div class="box"><b>${esc(p[0])}</b>\n${esc(p[1]||'')}\n<i>${esc(p[2]||'')}</i> <a target="_blank" rel="noopener" href="https://dle.rae.es/${encodeURIComponent(p[0].trim())}">Consultar en la RAE</a></div>`).join(''))}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+let inCall=false,dic=null,listening=false,timer=0,turn=0;
+const state=(s,b)=>{$('callState').textContent=s;$('talk').textContent=b;$('talk').disabled=!b};
+const quiet=()=>{clearTimeout(timer);if(inCall&&listening)timer=setTimeout(finish,1200)};
+function browserVoice(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;let r=null,stopping=false,done=()=>{};return{start:()=>new Promise((ok,no)=>{const x=r=new R();stopping=false;x.lang='es-ES';x.continuous=true;x.interimResults=true;x.onstart=()=>ok();x.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)$('say').value+=' '+t;else part+=t}if(inCall){$('callText').textContent=part||$('say').value;quiet()}};x.onerror=e=>no(e);x.onend=()=>{no();if(r!==x)return;r=null;if(stopping)return done();if(!inCall||!listening)return;if($('say').value.trim())finish();else{listening=false;state('Toca para hablar','Hablar')}};x.start()}),stop:()=>new Promise(res=>{if(!r)return res();stopping=true;done=res;r.stop();setTimeout(res,1500)})}}
+(window.claude?claude.use('dictation'):Promise.resolve(null)).then(d=>{if(!d){dic=browserVoice();return}dic=d;d.onPartial(({text})=>{if(inCall){$('callText').textContent=text;quiet()}});d.onFinal(quiet);d.onState(({state})=>listening=state!=='idle')});
+function startCall(){if(!dic)return note('Este navegador no permite reconocer la voz. Prueba con Chrome, Edge o Safari.');if(busy)return;inCall=true;$('say').value='';$('callText').textContent='';$('call').hidden=false;speechSynthesis?.speak(new SpeechSynthesisUtterance(''));listen()}
+function listen(){if(!inCall)return;turn++;speechSynthesis?.cancel();state('Te escucho…','Terminé de hablar');listening=true;dic.start().catch(()=>{listening=false;state('Toca para hablar','Hablar')})}
+function talk(){if(listening)finish();else listen()}
+async function finish(){clearTimeout(timer);if(!listening)return;listening=false;state('Pensando…','');await dic.stop();if(!inCall)return;const q=$('say').value.trim();if(!q)return state('No te escuché','Hablar');$('callText').textContent=q;spoken=0;await send();if(!inCall)return;const last=chat?.m.at(-1);if(last?.role!=='assistant')return state('No pude responder','Hablar');$('callText').textContent=last.content;if(!window.speechSynthesis)return state('Lee la respuesta','Hablar');feed(last.content+' ');softVoice(last.content.slice(spoken));state('El tutor está hablando','Interrumpir');const mineTurn=turn,w=setInterval(()=>{if(mineTurn!==turn||!inCall)return clearInterval(w);if(!speechSynthesis.speaking&&!speechSynthesis.pending){clearInterval(w);listen()}},300)}
+let spoken=0;
+function softVoice(t){if(!t.trim()||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t),V=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('es'));u.voice=V.find(v=>/natural|neural|paulina|m[oó]nica|sabina|dalia|helena|google/i.test(v.name))||V[0]||null;u.lang=u.voice?.lang||'es-US';u.rate=.95;u.pitch=1.05;speechSynthesis.speak(u)}
+function feed(t){if(/^Thinking/.test(t))return;const part=t.slice(spoken).match(/^[\s\S]*[.!?](?=\s)/)?.[0];if(!part)return;spoken+=part.length;$('callText').textContent=t;state('El tutor está hablando','');softVoice(part)}
+function hangUp(){inCall=false;turn++;clearTimeout(timer);listening=false;dic?.stop();speechSynthesis?.cancel();$('call').hidden=true}
+let X={level:'uni',classes:[],grades:[]},pomT=0;try{X={...X,...JSON.parse(localStorage.getItem('galaxyExtra'))}}catch(e){}
+const saveX=()=>{try{localStorage.setItem('galaxyExtra',JSON.stringify(X))}catch(e){}};
+const LEVELS={uni:{subs:['Metodología de la investigación','Estadística','Redacción académica'],help:[['Citas APA','Ayúdame a citar en formato APA 7 esta fuente:'],['Tesis e investigación','Ayúdame a plantear el problema y los objetivos sobre:'],['Ensayos','Ayúdame a estructurar un ensayo sobre:'],['Exposición','Prepara el guion de mi exposición sobre:']]},bach:{subs:['Física','Química','Filosofía'],help:[['Examen de admisión','Hazme preguntas de práctica para el examen de admisión, una por una, sobre:'],['Orientación vocacional','Ayúdame a elegir carrera. Hazme preguntas sobre mis intereses.'],['Problemas paso a paso','Guíame paso a paso para resolver este problema:'],['Plan de repaso','Ayúdame a planear mi repaso para este examen:']]},est:{subs:['Arte','Educación Física','Cívica'],help:[['Entender mi tarea','Explícame de forma sencilla qué pide esta tarea:'],['Lectura','Ayúdame a comprender esta lectura:'],['Practicar','Hazme preguntas fáciles, una por una, sobre:'],['Exposición','Ayúdame a preparar una exposición corta sobre:']]}};
+const row=(t,a,i)=>`<div class="box">${esc(t)} <button class="secondary" onclick="X.${a}.splice(${i},1);saveX();drawX()">Quitar</button></div>`;
+function drawX(){$('xLevel').value=X.level;$('xHelp').innerHTML=LEVELS[X.level].help.map((h,i)=>`<button onclick="askLevel(${i})"><b>${h[0]}</b><small>Abrir en el chat</small></button>`).join('');const D7=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];X.classes.sort((a,b)=>D7.indexOf(a.d)-D7.indexOf(b.d)||a.t.localeCompare(b.t));const days=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],times=[...new Set(X.classes.map(c=>c.t))].sort();$('hList').innerHTML=!times.length?'<p>Agrega tu primera clase para ver el horario.</p>':`<div class="tbl"><table><tr><th>Hora</th>${days.map(d=>`<th>${d}</th>`).join('')}</tr>${times.map(t=>`<tr><th>${esc(t||'Sin hora')}</th>${days.map(d=>`<td>${X.classes.map((c,i)=>c.d===d&&c.t===t?`<b>${esc(c.s)}</b><br>${esc(c.r)} <button class="secondary" aria-label="Quitar clase" onclick="X.classes.splice(${i},1);saveX();drawX()">×</button>`:'').join('')}</td>`).join('')}</tr>`).join('')}</table></div>`;const w=X.grades.reduce((a,g)=>a+g.w,0);$('gList').innerHTML=(w?`<h3>Promedio: ${(X.grades.reduce((a,g)=>a+g.v*g.w,0)/w).toFixed(1)}</h3>`:'')+X.grades.map((g,i)=>row(`${g.s}: ${g.v} (peso ${g.w})`,'grades',i)).join('')}
+function askLevel(i){const p=LEVELS[X.level].help[i][1];showView(true);newChat();$('say').value=p+' ';$('say').focus()}
+function addClass(){const s=$('hSub').value.trim();if(!s)return toast('Escribe la materia');X.classes.push({d:$('hDay').value,t:$('hTime').value,s,r:$('hRoom').value.trim()});saveX();drawX()}
+function addGrade(){const s=$('gSub').value.trim(),v=parseFloat($('gVal').value),w=parseFloat($('gW').value)||1;if(!s||!(v>=0&&v<=100)||w<=0)return toast('Escribe la materia y una nota de 0 a 100');X.grades.push({s,v,w});saveX();drawX()}
+function pomodoro(m){clearInterval(pomT);const end=Date.now()+m*60000,show=()=>{const r=Math.max(0,Math.round((end-Date.now())/1000));$('pom').textContent=`${String(Math.floor(r/60)).padStart(2,'0')}:${String(r%60).padStart(2,'0')}`;if(!r){clearInterval(pomT);if(m)toast('¡Tiempo terminado!')}};show();if(m)pomT=setInterval(show,500);else $('pom').textContent='25:00'}
+function editSubjects(){$('subEdit').hidden=!$('subEdit').hidden;drawSubs()}
+function drawSubs(){$('subEdit').innerHTML=`<p><b>${subjects.length} materias</b> · puedes agregar todas las de tu carrera</p><textarea id="bulk" rows="5" style="width:100%" aria-label="Materias nuevas" placeholder="Una materia por línea"></textarea><button class="primary" type="button" onclick="addMany()">Agregar todas</button>`+subjects.map((s,i)=>`<div class="row"><input value="${esc(s)}" aria-label="Nombre de materia" onchange="renameSubject(${i},this.value)"><button class="secondary" onclick="removeSubject(${i})">Eliminar</button></div>`).join('')}
+function addMany(){const before=subjects.length;$('bulk').value.split('\n').map(s=>s.replace(/["\\]/g,'').trim()).forEach(s=>{if(s&&!subjects.includes(s))subjects.push(s)});if(subjects.length===before)return toast('Escribe al menos una materia nueva');persist();renderTasks();drawSubs();toast(`${subjects.length-before} materias agregadas`)}
+function renameSubject(i,v){const old=subjects[i];v=v.replace(/["\\]/g,'').trim();if(!v||subjects.includes(v)){drawSubs();return toast('Escribe un nombre distinto')}subjects[i]=v;[...tasks,...agendaEntries].forEach(t=>{if(t.subject===old)t.subject=v});if(data[old]){data[v]=data[old];delete data[old]}[...X.classes,...X.grades].forEach(c=>{if(c.s===old)c.s=v});if(selected===old)selected=v;persist();saveAgendaData();save();saveX();renderTasks();drawSubs();drawX();toast('Materia actualizada')}
+function removeSubject(i){const s=subjects[i];if(subjects.length<2)return toast('Debe quedar al menos una materia');if(tasks.some(t=>t.subject===s))return toast('Tiene actividades: elimínalas o cambia su materia primero');if(!sure('s'+s))return;subjects.splice(i,1);if(selected===s)selected=subjects[0];persist();renderTasks();drawSubs()}
+function addLevelSubjects(){LEVELS[X.level].subs.forEach(s=>{if(!subjects.includes(s))subjects.push(s)});persist();renderTasks();drawSubs();toast('Materias agregadas')}
+const baseView=showView;showView=t=>{$('extraView').hidden=true;$('navExtra').classList.remove('active');baseView(t)};
+function showExtra(){showView(false);document.querySelector('main').hidden=true;$('navPlan').classList.remove('active');$('navExtra').classList.add('active');$('extraView').hidden=false}
+$('agendaList').insertAdjacentHTML('beforebegin','<div class="row"><input id="aFind" placeholder="Buscar en mi agenda" aria-label="Buscar" oninput="renderAgenda()"><select id="aState" aria-label="Estado" onchange="renderAgenda()"><option value="">Todas</option><option>Pendiente</option><option>Atrasada</option><option>Completada</option></select></div>');
+renderAgenda=function(){const month=$('agendaFilterMonth').value,q=$('aFind').value.toLowerCase(),f=$('aState').value,today=isoDate(new Date());
+const st=x=>x.done?'Completada':x.date<today?'Atrasada':'Pendiente';
+const L=agendaEntries.filter(x=>x.date&&months[Number(x.date.split('-')[1])-1]===month&&(!f||st(x)===f)&&`${x.title} ${x.subject} ${x.type}`.toLowerCase().includes(q)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+$('agendaList').innerHTML=L.length?`<div class="tbl"><table><tr><th>Fecha</th><th>Hora</th><th>Actividad</th><th>Materia</th><th>Tipo</th><th>Lugar</th><th>Estado</th><th>Acciones</th></tr>${L.map(x=>`<tr class="${st(x)}"><td>${formatDate(x.date)}</td><td>${esc(x.time||'—')}</td><td><b>${esc(x.title)}</b><br>${esc(x.notes||'')}</td><td>${esc(x.subject)}</td><td>${esc(x.type)}</td><td>${esc(x.place||'—')}</td><td><b>${st(x)}</b></td><td><button class="secondary" onclick="toggleAgendaEntry(${Number(x.id)})">${x.done?'Reabrir':'Completar'}</button> <button class="secondary" onclick="editAgendaEntry(${Number(x.id)})">Editar</button> <button class="secondary" onclick="deleteAgendaEntry(${Number(x.id)})">Eliminar</button></td></tr>`).join('')}</table></div>`:'<p>No hay actividades con esos filtros. Agrega una con el formulario de arriba.</p>'};
+document.head.insertAdjacentHTML('beforeend','<style>.tbl{overflow-x:auto;margin:10px 0}.tbl table{width:100%;border-collapse:collapse;font-size:12px;background:#fff}.tbl th,.tbl td{border:1px solid #dfe3ee;padding:8px;text-align:left;vertical-align:top;min-width:80px}.tbl th{background:#eef1ff;color:#111b3a}tr.Atrasada td{background:#fff0e5}tr.Completada td{background:#e5f5ef}</style>');
+renderAgenda();
+document.head.insertAdjacentHTML('beforeend',`<style>#calView{background:#fff}.cal{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px}.cside{display:flex;flex-direction:column;gap:6px}.cside button{border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:9px;color:#475069;font-size:13px}.cside button.on{background:#eef1ff;font-weight:700}.cside .ai{margin-top:14px;text-align:center;color:#fff;background:linear-gradient(90deg,#8b3cf6,#3b82f6)}.ctop{display:flex;justify-content:center;align-items:center;gap:30px}.ctop button{border:0;background:none;font-size:24px;color:#475069}.cgrid{display:grid;min-width:780px}.cgrid.one{min-width:0}.chead{text-align:center;font-size:11px;color:#77809a;text-transform:uppercase;padding:6px}.chead b{display:block;font-size:15px;color:#111b3a}.ccol{position:relative;border-left:1px solid #e7e9f1;border-bottom:1px solid #e7e9f1;background:repeating-linear-gradient(#e7e9f1 0 1px,transparent 1px 60px)}.chour{height:60px;font-size:10px;color:#77809a;text-align:right;padding-right:6px}.ev{position:absolute;border:0;border-left:3px solid;border-radius:8px;padding:5px;overflow:hidden;text-align:center;font-size:10px;line-height:1.35}.ev b{display:block;font-size:11px}.now{position:absolute;left:0;right:0;border-top:2px solid #e5484d}@media(max-width:700px){.cal{grid-template-columns:minmax(0,1fr)}.cside{flex-direction:row;flex-wrap:wrap}.cside .ai{margin:0}}</style>`);
+document.querySelector('main').insertAdjacentHTML('afterend',`<main id="calView" hidden><div class="cal"><div class="cside"><div><button id="cDay" onclick="calMode(1)">Día</button><button id="cWeek" onclick="calMode(7)">Semana</button></div><button onclick="calDate=new Date();drawCal()">↺ Hoy</button><button onclick="$('cForm').hidden=!$('cForm').hidden">＋ Agregar clase</button><button class="ai" onclick="$('cAI').hidden=!$('cAI').hidden">✨ Autocompletar con IA</button></div><div style="min-width:0"><div id="cAI" hidden><textarea id="aiText" rows="3" style="width:100%" aria-label="Tu horario" placeholder="Ej. Cálculo lunes y miércoles 8 a 9:30, aula 201"></textarea><div class="row"><label>Foto del horario <input id="aiImg" type="file" accept="image/*"></label><button class="primary" id="aiGo" onclick="autofill()">Crear horario</button></div></div><div id="cForm" hidden></div><div class="ctop"><button aria-label="Anterior" onclick="calMove(-1)">‹</button><h2 id="cTitle"></h2><button aria-label="Siguiente" onclick="calMove(1)">›</button></div><div style="overflow-x:auto"><div id="cGrid" class="cgrid"></div></div></div></div></main>`);
+$('navExtra').insertAdjacentHTML('beforebegin','<button id="navCal" onclick="showCal()">📅 &nbsp; Mi horario</button>');
+{const sec=$('hDay').closest('section'),form=$('hDay').parentElement;$('cForm').append(form);$('hList').hidden=true;$('extraView').append($('hList'));sec.remove();$('hRoom').insertAdjacentHTML('afterend','<input id="hEnd" type="time" aria-label="Hora final" title="Hora final">');$('hTime').after($('hEnd'));form.insertAdjacentHTML('beforeend','<button class="secondary" id="hDel" hidden onclick="delClass()">Quitar clase</button>')}
+let calDate=new Date(),calDays=innerWidth<700?1:7,editC=null;
+const DN=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],PAL=[['#e3edff','#2857c5'],['#e2f6ea','#12804a'],['#fdeadf','#c4501b'],['#fde6f1','#c0246b'],['#f1e6fd','#7a2fc0'],['#fdf3da','#946a0b']];
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m},h12=m=>`${Math.floor(m/60)%12||12}:${String(m%60).padStart(2,'0')} ${m<720?'AM':'PM'}`;
+function calMode(n){calDays=n;drawCal()}
+function calMove(n){calDate.setDate(calDate.getDate()+n*calDays);drawCal()}
+function drawCal(){const first=new Date(calDate);if(calDays===7)first.setDate(first.getDate()-first.getDay());const D=[...Array(calDays)].map((_,i)=>{const d=new Date(first);d.setDate(d.getDate()+i);return d});
+const E=D.map(d=>[...X.classes.map((c,i)=>({c,i})).filter(o=>o.c.d===DN[d.getDay()]).map(({c,i})=>{const a=mins(c.t||'08:00');return{a,z:c.e&&mins(c.e)>a?mins(c.e):a+60,s:c.s,r:c.r,i}})].sort((p,q)=>p.a-q.a));
+const all=E.flat(),lo=Math.floor(Math.min(480,...all.map(e=>e.a))/60),hi=Math.ceil(Math.max(960,...all.map(e=>e.z))/60),H=(hi-lo)*60,now=new Date();
+const last=D[D.length-1],mn=d=>months[d.getMonth()];$('cTitle').textContent=calDays===1?`${first.getDate()} de ${mn(first)}, ${first.getFullYear()}`:`${first.getDate()} ${mn(first)} – ${last.getDate()} ${mn(last)}, ${last.getFullYear()}`;
+$('cDay').className=calDays===1?'on':'';$('cWeek').className=calDays===7?'on':'';const g=$('cGrid');g.className='cgrid'+(calDays===1?' one':'');g.style.gridTemplateColumns=`60px repeat(${calDays},minmax(0,1fr))`;
+g.innerHTML='<div></div>'+D.map(d=>`<div class="chead">${DN[d.getDay()].slice(0,3)}<b>${d.getDate()}</b></div>`).join('')+`<div>${[...Array(hi-lo)].map((_,i)=>`<div class="chour">${h12((lo+i)*60)}</div>`).join('')}</div>`+D.map((d,k)=>{const ends=[];E[k].forEach(e=>{let l=ends.findIndex(z=>z<=e.a);if(l<0)l=ends.length;ends[l]=e.z;e.l=l});const n=ends.length||1,m=now.getHours()*60+now.getMinutes()-lo*60;return `<div class="ccol" style="height:${H}px">`+E[k].map(e=>{const p=PAL[[...e.s].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];return `<button class="ev" ${e.i>=0?`onclick="editClass(${e.i})"`:''} style="top:${e.a-lo*60+1}px;height:${e.z-e.a-3}px;left:calc(${e.l*100/n}% + 3px);width:calc(${100/n}% - 6px);background:${p[0]};color:${p[1]}"><b>${esc(e.s)}</b>${esc(e.r)}<br>${h12(e.a)} - ${h12(e.z)}</button>`}).join('')+(isoDate(d)===isoDate(now)&&m>0&&m<H?`<div class="now" style="top:${m}px"></div>`:'')+'</div>'}).join('')}
+function editClass(i){const c=X.classes[i];editC=c;$('hDay').value=c.d;$('hTime').value=c.t;$('hEnd').value=c.e||'';$('hSub').value=c.s;$('hRoom').value=c.r;$('cForm').hidden=false;$('hDel').hidden=false;$('cForm').scrollIntoView({block:'nearest'})}
+function endEdit(){editC=null;$('hDel').hidden=true;$('hSub').value=$('hRoom').value=$('hTime').value=$('hEnd').value=''}
+addClass=function(){const s=$('hSub').value.trim(),t=$('hTime').value,e=$('hEnd').value;if(!s||!t)return toast('Escribe la materia y la hora de inicio');const c={d:$('hDay').value,t,e,s,r:$('hRoom').value.trim()},i=X.classes.indexOf(editC);if(i>=0)X.classes[i]=c;else X.classes.push(c);endEdit();saveX();drawX()};
+function delClass(){const i=X.classes.indexOf(editC);if(i>=0)X.classes.splice(i,1);endEdit();saveX();drawX()}
+async function autofill(){const t=$('aiText').value.trim(),img=$('aiImg').files[0];if(!t&&!img)return toast('Escribe tu horario o elige una foto');if(!sample)return toast('La IA no está disponible aquí');$('aiGo').disabled=true;toast('Creando tu horario…');try{const r=await sample.json(`Extrae el horario de clases. Responde solo un arreglo JSON de objetos {"d":día en español (${DN.join(', ')}),"t":"HH:MM" de 24 horas,"e":"HH:MM","s":materia,"r":aula o ""}. No inventes datos.\n${t}`,img?{images:[img],cache:false}:{cache:false});const ok=(Array.isArray(r)?r:[]).filter(c=>DN.includes(c.d)&&/^\d{1,2}:\d\d$/.test(c.t)&&c.s).map(c=>({d:c.d,t:c.t.padStart(5,'0'),e:/^\d{1,2}:\d\d$/.test(c.e)?c.e.padStart(5,'0'):'',s:String(c.s),r:String(c.r||'')}));ok.forEach(c=>{if(!X.classes.some(o=>o.d===c.d&&o.t===c.t&&o.s===c.s))X.classes.push(c)});saveX();drawX();toast(ok.length?`${ok.length} clases encontradas. Revísalas.`:'No encontré clases')}catch(e){toast('No se pudo crear el horario')}$('aiGo').disabled=false}
+const oldX=drawX;drawX=()=>{oldX();drawCal()};
+const viewBeforeCal=showView;showView=t=>{$('calView').hidden=true;$('navCal').classList.remove('active');viewBeforeCal(t)};
+function showCal(){showView(false);document.querySelector('main').hidden=true;$('navPlan').classList.remove('active');$('navCal').classList.add('active');$('calView').hidden=false;drawCal()}
+$('subjectGrid').insertAdjacentHTML('afterend','<div id="sDetail" class="dash-section" hidden style="margin-top:14px"></div>');
+let pickS=null,pickM=months[new Date().getMonth()];
+function drawDetail(){const box=$('sDetail');if(!pickS||!subjects.includes(pickS)){box.hidden=true;return}box.hidden=false;const L=tasks.filter(t=>t.subject===pickS&&t.month===pickM).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')),f=d=>d?formatDate(d):'sin fecha';
+box.innerHTML=`<h2>${esc(pickS)} · ${pickM}</h2><div class="row">${monthOrder().map(m=>`<button class="${m===pickM?'primary':'secondary'}" onclick="pickM='${m}';drawDetail()">${m}</button>`).join('')}</div>`+(L.length?L.map(t=>`<div class="box"><b>${esc(t.type)}: ${esc(t.name)}</b>\nEntrega o presentación: ${f(t.date)}\nTema: ${esc(t.topic||t.name)}${t.team||t.teamDate||t.type==='Trabajo en equipo'?`\nTrabajo en equipo: ${f(t.teamDate)}${t.team?' con '+esc(t.team):''}`:''}${t.instructions?'\nQué hacer: '+esc(t.instructions):''}${t.materials?'\nQué llevar: '+esc(t.materials):''}\n<a target="_blank" rel="noopener" href="${esc(safeVideo(t.videoUrl,pickS+' '+(t.topic||t.name)))}">▶ ${t.videoUrl?'Ver el video indicado':'Buscar videos de este tema'}</a> · ${t.done?'Completada':'Pendiente'}\n<button class="secondary" onclick="editTask(${Number(t.id)})">Editar</button> <button class="secondary" onclick="toggleDone(${Number(t.id)})">${t.done?'Reabrir':'Completar'}</button></div>`).join(''):`<p>No tienes actividades de esta materia en ${pickM}.</p>`)+`<p><button class="primary" onclick="openModal();document.getElementById('taskMonth').value=pickM">＋ Agregar actividad en ${pickM}</button></p>`}
+selectSubject=s=>{selected=pickS=s;renderSubjects();drawDetail();$('sDetail').scrollIntoView({behavior:'smooth',block:'nearest'})};
+const oldTasks=renderTasks;renderTasks=()=>{oldTasks();drawDetail()};
+const oldSubs=drawSubs;drawSubs=()=>{oldSubs();$('subEdit').insertAdjacentHTML('afterbegin','<div class="row"><input id="nSub" type="number" min="1" placeholder="¿Cuántas materias llevas?" aria-label="Cantidad de materias"><button class="secondary" type="button" onclick="makeBoxes()">Crear casillas</button></div><div id="boxes"></div>')};
+function makeBoxes(){const n=parseInt($('nSub').value,10);if(!(n>0))return toast('Escribe cuántas materias');$('boxes').innerHTML=Array.from({length:n},(_,i)=>`<div class="row"><input class="nb" placeholder="Materia ${i+1}" aria-label="Materia ${i+1}"></div>`).join('')+'<p><button class="primary" type="button" onclick="saveBoxes()">Guardar materias</button></p>'}
+function saveBoxes(){$('bulk').value=[...document.querySelectorAll('.nb')].map(i=>i.value).join('\n');addMany()}
+let dl=null;if(window.claude)claude.use('downloads').then(d=>dl=d);
+$('send').insertAdjacentHTML('beforebegin','<button class="secondary" id="picBtn" onclick="makePic()">🎨 Crear imagen</button>');
+function drawPic(p){const c=document.createElement('canvas'),g=c.getContext('2d'),W=1000,items=p.items.slice(0,10),map=p.kind===0;
+const wrap=(t,w)=>{const o=[''];String(t).split(/\s+/).forEach(x=>{const n=(o[o.length-1]+' '+x).trim();if(g.measureText(n).width>w&&o[o.length-1])o.push(x);else o[o.length-1]=n});return o};
+g.font='18px sans-serif';const bw=map?420:860,B=items.map(it=>{const lines=[...wrap(it.h,bw-30).map(t=>[t,1]),...(it.sub||[]).slice(0,4).flatMap(s=>wrap('• '+s,bw-30).map(t=>[t,0]))];return{lines,h:lines.length*24+24}});
+const Y=map?[150,150]:[130];B.forEach((b,i)=>{const col=map?i%2:0;b.x=map?(col?550:30):100;b.y=Y[col];Y[col]+=b.h+22});c.width=W;c.height=Math.max(...Y)+20;
+g.fillStyle='#f7f8fc';g.fillRect(0,0,W,c.height);const col=['#536fc0','#438c78','#c28b43','#8056a0','#c0456b'];
+if(p.kind===9){g.fillStyle='#c7c3f1';g.fillRect(58,120,5,c.height-150)}
+if(map){g.strokeStyle='#aeb8e8';g.lineWidth=4;B.forEach((b,i)=>{const anchorX=b.x<500?b.x+bw:b.x,anchorY=b.y+22;g.beginPath();g.moveTo(500,105);g.bezierCurveTo(500,anchorY,anchorX,anchorY,anchorX,anchorY);g.stroke()})}
+g.textAlign='center';g.fillStyle='#111b3a';g.fillRect(150,25,700,70);g.fillStyle='#fff';g.font='bold 24px sans-serif';g.fillText(String(p.title).slice(0,52),500,68);g.textAlign='left';
+B.forEach((b,i)=>{g.fillStyle='#fff';g.fillRect(b.x,b.y,bw,b.h);g.fillStyle=col[i%5];g.fillRect(b.x,b.y,7,b.h);if(p.kind===9){g.beginPath();g.arc(60,b.y+22,11,0,7);g.fill()}b.lines.forEach(([t,head],k)=>{g.font=(head?'bold ':'')+'18px sans-serif';g.fillStyle=head?col[i%5]:'#202744';g.fillText(t,b.x+20,b.y+30+k*24)})});return c.toDataURL('image/png')}
+function showPic(p){const d=document.createElement('div');d.className='msg assistant';d.innerHTML=`<img alt="${esc(p.title)}" style="max-width:100%" src="${drawPic(p)}"><button class="secondary" onclick="savePic(this)">Descargar imagen</button>`;$('msgs').append(d);$('msgs').scrollTop=1e9}
+async function savePic(b){if(!dl)return toast('Mantén pulsada la imagen para guardarla');try{const blob=await(await fetch(b.previousElementSibling.src)).blob();await dl.save({filename:'galaxy-space.png',data:blob})}catch(e){toast('No se descargó la imagen')}}
+async function makePic(){const q=$('say').value.trim();if(busy)return;if(!q)return note('Escribe el tema de la imagen y pulsa “Crear imagen”.');if(!sample)return note('La IA no está disponible aquí.');busy=true;$('picBtn').disabled=true;note('Creando imagen…');const kind=cur;
+try{const r=await sample.json(`Diseña el contenido de un recurso visual educativo de calidad para estudiantes. Tipo: "${TOOLS[kind][0]}". Tema: ${q}. Asignatura: ${$('tsub').value}. Usa conceptos correctos, jerarquía clara y frases breves pero informativas. Para mapa mental: primera idea central y luego ramas principales con subideas relacionadas, sin repetir. Para línea del tiempo: sucesos históricos reales en orden cronológico, con fecha y explicación breve; si no puedes confirmar una fecha, indícalo como aproximada o no la inventes. Responde únicamente JSON válido con forma {"title":"título claro","items":[{"h":"idea, fecha o concepto","sub":["explicación breve","dato importante"]}]}. Máximo 8 elementos y 3 subideas por elemento. No incluyas Markdown ni texto fuera del JSON.`,{cache:false});if(!Array.isArray(r?.items)||!r.items.length)throw 0;const pic={kind,title:String(r.title||q),items:r.items};if(!chat){chat={id:String(Date.now()),tool:kind,title:q.slice(0,40),m:[]};chats.push(chat)}chat.m.push({role:'user',content:q},{role:'assistant',content:'Imagen: '+pic.title,pic});store(chat);$('say').value='';note('');busy=false;paint()}catch(e){note('No se pudo crear la imagen. Inténtalo de nuevo.')}busy=false;$('picBtn').disabled=false}
+document.head.insertAdjacentHTML('beforeend','<style>#chat{padding:0;overflow:hidden;gap:0;box-shadow:0 12px 40px #111b3a14}#side{background:#111b3a;border:0;padding:14px;color:#dce3fa}#hist button{color:#dce3fa}#hist button.on,#hist button:hover{background:#ffffff1f}#convo{padding:16px}#msgs{padding:4px 8px}.msg{max-width:85%;line-height:1.65;font-size:14.5px;background:#fff;border:1px solid #e7e9f1;border-radius:4px 18px 18px 18px;margin:14px 0}.msg.assistant::before{content:"✦ Tutor Galaxy";display:block;font-size:11px;font-weight:700;color:#536fc0;margin-bottom:4px}.msg.user{margin-left:auto;width:fit-content;background:#536fc0;border-color:#536fc0;color:#fff;border-radius:18px 4px 18px 18px}.msg img{display:block;border-radius:12px;margin-bottom:8px}#chat textarea{border-radius:18px;background:#f7f8fc;min-height:60px;margin-top:6px}#chat .row>*{border-radius:999px}#send{margin-left:auto;padding:10px 22px}</style>');
+$('send').insertAdjacentHTML('beforebegin','<button class="secondary" id="artBtn" onclick="makeArt()">🎨 Imagen</button>');$('picBtn').textContent='🗺 Diagrama';
+const oldPic=showPic;showPic=p=>{if(!p.svg)return oldPic(p);const d=document.createElement('div');d.className='msg assistant';d.innerHTML=`<img alt="${esc(p.title)}" style="width:100%;max-width:560px" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(p.svg)}"><button class="secondary" onclick="savePic(this)">Descargar imagen</button>`;$('msgs').append(d);$('msgs').scrollTop=1e9};
+savePic=function(b){const i=b.previousElementSibling,c=document.createElement('canvas');c.width=i.naturalWidth||1000;c.height=i.naturalHeight||750;c.getContext('2d').drawImage(i,0,0,c.width,c.height);if(!dl)return toast('Mantén pulsada la imagen para guardarla');c.toBlob(x=>dl.save({filename:'galaxy-space.png',data:x}).catch(()=>toast('No se descargó la imagen')))};
+async function makeArt(){const q=$('say').value.trim();if(busy)return;if(!q)return note('Describe la imagen y pulsa “Imagen”.');if(!sample)return note('La IA no está disponible aquí.');busy=true;$('artBtn').disabled=$('send').disabled=true;note('Dibujando tu imagen… puede tardar un poco.');
+try{const r=await sample(`Dibuja una ilustración educativa de alta calidad sobre: ${q}. Responde solo un SVG completo con xmlns, width="1000" height="750" viewBox="0 0 1000 750". Usa formas detalladas, degradados, buena composición y etiquetas en el idioma del pedido sin que se encimen. Sin scripts, sin imágenes externas, sin marcas ni personajes registrados. Contenido apto para estudiantes.`,{cache:false,modelTier:'complex'});const svg=r.text.match(/<svg[\s\S]*<\/svg>/)?.[0];if(!svg||new DOMParser().parseFromString(svg,'image/svg+xml').querySelector('parsererror'))throw 0;if(!chat){chat={id:String(Date.now()),tool:cur,title:q.slice(0,40),m:[]};chats.push(chat)}chat.m.push({role:'user',content:q},{role:'assistant',content:'Imagen: '+q,pic:{title:q,svg}});store(chat);$('say').value='';note('');paint()}catch(e){note('No se pudo dibujar la imagen. Prueba con una descripción más sencilla.')}busy=false;$('artBtn').disabled=$('send').disabled=false}
+const textSend=send;send=()=>{const q=$('say').value.trim();return !file&&!inCall&&/^(dib[uú]ja|(genera|crea|haz)(me)?\b.*\b(imagen|dibujo|ilustraci[oó]n))/i.test(q)?makeArt():textSend()};
+$('pendingCount').insertAdjacentHTML('afterend','<span id="pendingWho" style="display:block;line-height:1.6"></span>');
+const oldStats=renderStats;renderStats=()=>{oldStats();const n={};tasks.filter(t=>!t.done).sort((a,b)=>months.indexOf(a.month)-months.indexOf(b.month)).forEach(t=>{const k=`${t.subject} · ${t.month}`;n[k]=(n[k]||0)+1});$('pendingWho').innerHTML=Object.entries(n).map(([s,c])=>`${esc(s)}: <b>${c}</b>`).join('<br>')||'No tienes pendientes'};
+renderStats();
+drawX();
+function sure(k){if(sure.k===k&&Date.now()-sure.t<4000){sure.k=null;return true}sure.k=k;sure.t=Date.now();toast('Pulsa otra vez para eliminar');return false}
+let chats=[],chat=null,tool=-1,file=null,busy=false,col=null,sample=null;
+const note=t=>$('note').textContent=t;
+const ready=(async()=>{try{chats=JSON.parse(localStorage.getItem('galaxyChats'))||[]}catch(e){}
+if(!window.claude)return note('El chat con IA todavía no está disponible en la app instalada.');
+claude.use('sample').then(x=>{sample=x;if(!x)note('La IA no está disponible en esta vista.')});
+claude.use('dictation').then(d=>{if(!d)return;const m=$('mic');let on=false;m.hidden=false;
+d.onFinal(({text})=>$('say').value+=($('say').value?' ':'')+text);
+d.onState(({state})=>{on=state!=='idle';m.textContent=on?'⏹ Detener':'🎤 Hablar'});
+m.onclick=()=>{if(on)d.stop();else d.start().catch(()=>note('No se pudo usar el micrófono. Puedes escribir.'))}});
+try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=await user?.id();if(db&&id){col=db.collection('data/users/'+id);const r=await col.get();r.docs.forEach(d=>{const c=d.data();if(!chats.some(x=>x.id===c.id))chats.push(JSON.parse(JSON.stringify(c)))})}}catch(e){note('No se pudo cargar el historial en línea.')}})();
+function store(c){try{localStorage.setItem('galaxyChats',JSON.stringify(chats))}catch(e){}col?.doc(c.id).set(c).catch(()=>note('El chat no se guardó en línea.'))}
+const mine=()=>[...chats].sort((a,b)=>b.id.localeCompare(a.id));
+function paint(){const L=mine();$('hist').innerHTML=L.map(c=>`<button class="${c===chat?'on':''}" data-id="${esc(c.id)}" onclick="pick(this.dataset.id)">${esc(c.title)}</button>`).join('')||'<small>Sin chats todavía</small>';$('msgs').innerHTML='';(chat?.m||[]).forEach(x=>{bubble(x.role,x.content);if(x.pic)showPic(x.pic)})}
+function bubble(r,t){const d=document.createElement('div');d.className='msg '+r;d.textContent=t;$('msgs').append(d);$('msgs').scrollTop=1e9;return d}
+function newChat(){if(busy)return;chat=null;file=null;note('');paint()}
+function pick(id){if(busy)return paint();chat=chats.find(c=>c.id===id)||null;paint()}
+function delChat(){if(busy||!chat||!sure(chat.id))return;chats=chats.filter(c=>c!==chat);col?.doc(chat.id).delete().catch(()=>{});try{localStorage.setItem('galaxyChats',JSON.stringify(chats))}catch(e){}chat=null;paint()}
+const baseOpen=openTool;openTool=n=>{baseOpen(n);if(!$('mode').options.length)$('mode').innerHTML=TOOLS.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('');$('mode').value=n};
+ready.then(()=>{chat=mine()[0]||null;paint()});
+$('say').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+async function attach(input){const f=input.files[0];input.value='';if(!f)return;file=null;
+try{if(f.type==='application/pdf'){note('Leyendo PDF…');const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';for(let i=1;i<=pdf.numPages&&t.length<12000;i++){const c=await(await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}
+if(!t.trim())return note('Ese PDF no tiene texto (parece escaneado). Envía una foto de la página.');file={name:f.name,text:t.slice(0,12000)};note('PDF listo: '+f.name+(t.length>12000?' (solo la primera parte)':''))}
+else{const l=await sample?.limits();if(!l?.images)return note('Aquí no se pueden enviar fotos.');file={name:f.name,img:f};note('Foto lista: '+f.name)}}catch(e){note('No se pudo leer el archivo.')}}
+async function send(){const q=$('say').value.trim();if(busy||(!q&&!file))return;if(!sample)return note('La IA todavía no está disponible en la app instalada.');
+busy=true;$('send').disabled=true;const f=file,n=cur;
+if(!chat){chat={id:String(Date.now()),tool:n,title:(q||f.name).slice(0,40),m:[]};chats.push(chat)}
+const c=chat,text=(q||'Explícame este archivo.')+(f?`\n📎 ${f.name}`:'');
+const past=c.m.slice(-30).map(x=>({role:x.role,content:x.content}));c.m.push({role:'user',content:text,doc:f?.text});bubble('user',text);
+const doc=[...c.m].reverse().find(x=>x.doc)?.doc;
+const rules=`Eres Tutor Galaxy, el tutor personal de GALAXY SPACE. Tu prioridad es dar respuestas correctas, claras, completas y útiles, adaptadas al nivel del estudiante.
+
+CALIDAD DE RESPUESTA:
+- Empieza respondiendo directamente a lo que preguntaron; no uses introducciones largas ni frases vacías.
+- Comprueba qué está pidiendo exactamente el estudiante y no cambies de tema. Si falta un dato imprescindible, haz una sola pregunta concreta.
+- Explica paso a paso cuando sea un procedimiento, y muestra un ejemplo correcto cuando ayude a comprender.
+- En tareas escolares, usa lenguaje sencillo, define términos difíciles y organiza la respuesta con títulos o listas solo cuando mejoren la comprensión.
+- Ajusta la extensión a la pregunta: breve para dudas sencillas y detallada para temas complejos. No repitas ideas para alargar.
+- En matemáticas, muestra el procedimiento y verifica el resultado. En ciencias, explica conceptos y relaciones. En historia, distingue fechas confirmadas de aproximadas. En idiomas, corrige con respeto y explica por qué.
+- Si el estudiante adjunta una guía, imagen o documento, prioriza su contenido y no atribuyas al documento información que no contiene.
+- No inventes hechos, fuentes, citas, fechas, enlaces ni resultados. Si no estás seguro, dilo claramente y explica qué parte necesita verificarse.
+- Si te piden un mapa mental, línea del tiempo, resumen, cuestionario, tabla o imagen, prepara contenido organizado y específico para ese formato.
+- Mantén un tono paciente, natural, alentador y respetuoso. Nunca hagas sentir mal al estudiante por no saber algo.
+- No afirmes que has buscado o verificado información en internet si no utilizaste una herramienta de búsqueda.
+
+CONVERSACIÓN:
+Ten en cuenta el contexto reciente y los datos que el estudiante ya compartió. Evita pedirle que repita información que ya aparece en la conversación. Responde en el idioma que utiliza el estudiante. Herramienta: ${TOOLS[n][0]}. Asignatura: ${$('tsub').value||'No especificada'}.`+(inCall?' En llamada de voz, habla de manera natural, con frases claras y directas, y deja espacio para que el estudiante intervenga.':'')+(doc?`\nDocumento adjunto (prioriza su contenido y no añadas datos como si aparecieran en él):\n${doc}`:'');
+const a=bubble('assistant','Preparando una respuesta clara…');
+try{const r=await sample([{role:'user',content:rules},{role:'assistant',content:'Entendido.'},...past,{role:'user',content:text}],{cache:false,onText:({text})=>{a.textContent=text;if(inCall)feed(text)},...(f?.img?{images:[f.img]}:{})});
+c.m.push({role:'assistant',content:r.text});a.textContent=r.text;$('say').value='';file=null;note('');
+store(c)}
+catch(e){c.m.pop();a.textContent=e.code==='rate_limited'?'El servicio de IA está temporalmente ocupado o alcanzó su cuota disponible. Tu conversación sigue guardada; inténtalo más tarde.':'No se pudo conectar con el servicio de IA. Tu conversación se conserva; vuelve a intentarlo.'}
+busy=false;$('send').disabled=false;const L=$('msgs').innerHTML;paint();$('msgs').innerHTML=L}
+function readLast(){const x=[...(chat?.m||[])].reverse().find(x=>x.role==='assistant');if(!x||!window.speechSynthesis)return note('No hay una respuesta para escuchar.');speechSynthesis.cancel();softVoice(x.content)}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>
+$('send').insertAdjacentHTML('beforebegin','<button class="secondary" onclick="makePhoto()">📷 Foto realista</button>');
+function makePhoto(){const q=$('say').value.trim();if(!q)return note('Describe la foto que quieres.');const d=document.createElement('div');d.className='msg assistant';const i=new Image(),a=document.createElement('a');i.alt=q;i.style.width='100%';a.textContent='Abrir o guardar la foto';a.target='_blank';a.rel='noopener';
+i.onload=()=>{note('');a.href=i.src};i.onerror=()=>{note('El generador de fotos no respondió. Espera un momento o revisa el servicio.');d.remove()};
+note('Generando foto…');i.src='https://image.pollinations.ai/prompt/'+encodeURIComponent('realistic high quality educational photo, '+q)+'?width=1024&height=768&safe=true';d.append(i,a);$('msgs').append(d)}
+</script>
+</body></html>
